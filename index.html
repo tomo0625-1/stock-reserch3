@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>長期ファンダ投資家専用・売り場V3+ × PBR底値買い × 高配当3段買い場 統合ツール Ver.43.1</title>
+    <title>長期ファンダ投資家専用・売り場V3+ × PBR底値買い × 高配当3段買い場 統合ツール Ver.44</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -23,7 +23,7 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-xl md:text-2xl font-bold text-amber-400">長期ファンダ投資家・売り場V3+ × PBR買い場 × 高配当3段買い場 統合ツール</h1>
-                        <span class="bg-amber-900/80 text-amber-200 text-xs px-2 py-0.5 rounded border border-amber-500/70 font-semibold">Ver.43.1 4年財務＆高配当タブ統合版 (GAS Ver.9.2 / Colab Ver.7同期)</span>
+                        <span class="bg-amber-900/80 text-amber-200 text-xs px-2 py-0.5 rounded border border-amber-500/70 font-semibold">Ver.44 4年財務＆高配当タブ統合版 (GAS Ver.9.2 / Colab Ver.7同期)</span>
                         <span id="dataModeBadge" class="hidden text-xs px-2 py-0.5 rounded border font-semibold"></span>
                     </div>
                     <p class="text-xs md:text-sm text-gray-400 mt-1">
@@ -191,6 +191,76 @@
                             <li><strong class="text-purple-300">ローリング資金フロー比（5/10/20日）</strong>：直近N日の売買代金加重騰落率(%)。起点に依存しない資金の勢い。</li>
                             <li><strong class="text-sky-300">補助：テクニカル買い印</strong>：PBR基準買いを主軸とするため初期OFF。気になるときだけ上部トグルで表示可能。</li>
                         </ul>
+                    </div>
+                </div>
+
+                <!-- 3. サブチャート＆各指標の完全解説（意味・計算式・上がった/下がった時の見方） -->
+                <div class="pt-4 space-y-3">
+                    <h3 class="text-yellow-300 font-bold text-sm">📚 サブチャート＆各指標の完全ガイド（数値の意味・計算方法・上がった／下がった時の見方）</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] leading-relaxed">
+
+                        <!-- 1. 200日線乖離率 -->
+                        <div class="bg-gray-800/80 p-3 rounded-lg border border-amber-700/50 space-y-1">
+                            <div class="font-bold text-amber-300">🔥 200日線乖離率（%）とは？</div>
+                            <p class="text-gray-300"><strong>「200日」＝約1年間（営業日200日≒週足40週）の終値平均（200日移動平均線）</strong>のこと。1年間の「普通の株価」から、今の株価が何％離れているかを表します。<br><code>計算式：(現在株価 − 200日線) ÷ 200日線 × 100</code></p>
+                            <ul class="text-gray-400 space-y-0.5 pl-3 list-disc">
+                                <li><strong class="text-amber-200">プラス乖離が大きい（＋60%超）</strong>：1年の平均からゴム紐を思い切り上に引っ張った状態（過熱・大相場クライマックス）。いつ急反落してもおかしくないため<strong>売り準備（恩株30%利確）</strong>の合図。</li>
+                                <li><strong class="text-sky-300">0%付近</strong>：ちょうど1年平均のライン。上昇相場では押し目買い・防衛線になりやすい。</li>
+                                <li><strong class="text-emerald-300">マイナス乖離が大きい（−20〜−40%）</strong>：平均より大きく売られすぎ。優良株なら最低PBRと合わせて<strong>買い場候補</strong>。</li>
+                            </ul>
+                        </div>
+
+                        <!-- 2. 週足RSI(14) -->
+                        <div class="bg-gray-800/80 p-3 rounded-lg border border-cyan-700/50 space-y-1">
+                            <div class="font-bold text-cyan-300">🔥 週足RSI(14) とは？</div>
+                            <p class="text-gray-300"><strong>「14」＝直近14週間（約3.5ヶ月）</strong>の値動きのうち、「上がった幅」が全体の何％を占めるかを0〜100で表す<strong>過熱度の温度計</strong>です。<br><code>計算式：14週の平均上昇幅 ÷ (平均上昇幅 ＋ 平均下落幅) × 100</code></p>
+                            <ul class="text-gray-400 space-y-0.5 pl-3 list-disc">
+                                <li><strong class="text-rose-300">70〜80以上に上昇</strong>：3ヶ月半ずっと買われ続けて息切れ寸前（買われすぎ）。200日乖離＋60%超と重なれば天井圏の警戒サイン。</li>
+                                <li><strong class="text-gray-200">50前後</strong>：買いと売りが拮抗している平時。</li>
+                                <li><strong class="text-emerald-300">30以下に下落</strong>：売られすぎの極致。長期優良株のセリクラ・底打ち圏で反発しやすい。</li>
+                            </ul>
+                        </div>
+
+                        <!-- 3. ローリング資金フロー比 -->
+                        <div class="bg-gray-800/80 p-3 rounded-lg border border-purple-700/50 space-y-1">
+                            <div class="font-bold text-purple-300">🌊 ローリング資金フロー比（5日 / 20日・起点非依存）とは？</div>
+                            <p class="text-gray-300"><strong>「起点非依存」とは</strong>：昔の累積グラフのように「いつから集計を始めたか」で形が変わる欠点をなくし、<strong>毎日「直近5日間（または20日間）だけの窓」をスライド（ローリング）させて計算</strong>する方式です。<br><code>計算式：直近N日の「前日比(%) × 売買代金」合計 ÷ 直近N日の総売買代金</code></p>
+                            <ul class="text-gray-400 space-y-0.5 pl-3 list-disc">
+                                <li><strong class="text-emerald-300">0%超・上昇</strong>：大商いを伴って上がっている＝<strong>大口資金が流入中（買い優勢）</strong>。5日線(紫)が20日線(水)を上抜けると勢い加速。</li>
+                                <li><strong class="text-rose-300">0%未満・下落</strong>：大商いを伴って下がっている＝<strong>資金流出中（売り優勢）</strong>。高値圏でマイナス転落すると天井崩れの兆候。</li>
+                            </ul>
+                        </div>
+
+                        <!-- 4. MFI(14) -->
+                        <div class="bg-gray-800/80 p-3 rounded-lg border border-yellow-700/50 space-y-1">
+                            <div class="font-bold text-yellow-300">🌊 MFI(14)（マネー・フロー・インデックス）とは？</div>
+                            <p class="text-gray-300"><strong>「出来高を加味した14日間のRSI」</strong>です。直近14営業日で「株価が上がった日の売買代金」が全体の何％あるかを0〜100で表します（値動きだけのRSIより大口の売買が反映されます）。</p>
+                            <ul class="text-gray-400 space-y-0.5 pl-3 list-disc">
+                                <li><strong class="text-rose-300">80以上に上昇</strong>：大口資金が入りすぎて買われすぎ（目先の天井警戒・利確が出やすい）。</li>
+                                <li><strong class="text-emerald-300">20以下に下落</strong>：投げ売りが一巡した売られすぎ圏（底打ち・反発のサインになりやすい）。</li>
+                            </ul>
+                        </div>
+
+                        <!-- 5. 26週高値DD & 52週安値比 -->
+                        <div class="bg-gray-800/80 p-3 rounded-lg border border-rose-700/50 space-y-1">
+                            <div class="font-bold text-rose-300">📉 26週高値DD(%) ＆ 52週安値比(%)（なぜ同じグラフ？）</div>
+                            <p class="text-gray-300">この2本は<strong>「大相場のあとの本物の崩れ（売るべき）」</strong>と<strong>「まだ上がっていない低迷期の下落（売らなくてよい）」</strong>を一瞬で見分けるセットです。</p>
+                            <ul class="text-gray-400 space-y-0.5 pl-3 list-disc">
+                                <li><strong class="text-emerald-300">緑線（52週安値比・右軸）</strong>：過去1年の最安値から何％上昇したか。<strong>上に大きく伸びるほど大相場</strong>（＋75%以上で成熟、＋100〜300%以上で大相場）。</li>
+                                <li><strong class="text-rose-300">赤線（26週高値DD・左軸）</strong>：過去半年の最高値から何％下がったか。0%＝新高値更新中、下に沈むほど崩れが大きい（<strong>−22%＝本命利確40% / −32%＝最終全売</strong>）。</li>
+                                <li><strong class="text-yellow-200">セットの見方</strong>：<strong>緑が大きく山を作った直後に赤が−22%〜−32%へ沈む＝天井終了の売り場</strong>。緑が低いまま赤が下がっているだけなら育成・底練り期なので売り不要。</li>
+                            </ul>
+                        </div>
+
+                        <!-- 6. 出来高急増倍率 ＆ 最低PBR線 vs 平均PBR線 -->
+                        <div class="bg-gray-800/80 p-3 rounded-lg border border-emerald-700/50 space-y-1">
+                            <div class="font-bold text-emerald-300">💎 最低PBR線と平均PBR線の違い ／ 📊 出来高急増倍率</div>
+                            <ul class="text-gray-400 space-y-1 pl-3 list-disc">
+                                <li><strong class="text-emerald-300">💎 最低PBR底値線（緑破線・初期ON）</strong>：<code>過去最低PBR × その日のBPS</code>。優良株の<strong>本命買い場ライン</strong>なので常時ON推奨。</li>
+                                <li><strong class="text-gray-300">平均PBR線（灰点線・初期OFF）</strong>：<code>過去4年の平均PBR × その日のBPS</code>。「その会社の平時の真ん中（普通の株価）」を見るだけの参考線。過去最低PBRでの底値買いが主軸なら<strong>不要（OFFのままでOK）</strong>です。</li>
+                                <li><strong class="text-teal-300">📊 出来高急増倍率</strong>：<code>当日出来高 ÷ 20日平均出来高</code>。1.5倍以上で濃色表示。<strong>底値圏の急増＝大口参入・セリクラ底</strong>、<strong>高値圏の急増＝売り抜け天井警戒</strong>。</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -415,8 +485,11 @@
             <!-- サブ0: 💎 PBR & PER推移（過去最低PBR・平均PBR水平線付き） -->
             <div id="subPbrWrap" class="hidden bg-gray-900/70 p-2.5 rounded-lg border border-emerald-800/70">
                 <div class="flex flex-wrap justify-between items-center text-[11px] mb-1 gap-2">
-                    <span class="font-bold text-emerald-300">💎 PBR(左軸・倍) ＆ PER(右軸・倍) 過去推移</span>
-                    <span id="subPbrHint" class="text-gray-400 font-mono">翠破線＝過去最低PBR ／ 灰点線＝過去平均PBR（※PERは視認性のため100倍上限表示・ホバーは実値）</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-emerald-300">💎 PBR(左軸・倍) ＆ PER(右軸・倍) 過去推移</span>
+                        <span id="subPbrVal" class="font-mono text-[11px] bg-gray-800 px-2 py-0.5 rounded border border-emerald-700/70 text-yellow-200"></span>
+                    </div>
+                    <span id="subPbrHint" class="text-gray-400 font-mono text-[10px]">翠破線＝過去最低PBR ／ 灰点線＝過去平均PBR（※PERはグラフ上限100倍・カーソルで実値表示）</span>
                 </div>
                 <div class="h-[165px] relative"><canvas id="subPbrChart"></canvas></div>
             </div>
@@ -424,44 +497,59 @@
             <!-- サブ0-B: 🏛️ BPS & EPS成長推移 -->
             <div id="subBpsWrap" class="hidden bg-gray-900/70 p-2.5 rounded-lg border border-indigo-800/70">
                 <div class="flex flex-wrap justify-between items-center text-[11px] mb-1 gap-2">
-                    <span class="font-bold text-indigo-300">🏛️ BPS(1株純資産・左軸) ＆ EPS(1株利益TTM・右軸) 成長推移</span>
-                    <span class="text-gray-400">優良株ほどBPSが右肩上がりに積み上がり、過去最低PBRベースの買い場株価も切り上がります</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-indigo-300">🏛️ BPS(1株純資産・左軸) ＆ EPS(1株利益TTM・右軸) 成長推移</span>
+                        <span id="subBpsVal" class="font-mono text-[11px] bg-gray-800 px-2 py-0.5 rounded border border-indigo-700/70 text-yellow-200"></span>
+                    </div>
+                    <span class="text-gray-400 text-[10px]">優良株ほどBPSが右肩上がりに積み上がり、過去最低PBRベースの買い場株価も切り上がります</span>
                 </div>
                 <div class="h-[155px] relative"><canvas id="subBpsChart"></canvas></div>
             </div>
 
             <!-- サブ1: 200日線乖離率(%) & 週足RSI(14)（クライマックス判定の根拠を直感表示） -->
             <div id="subClimaxWrap" class="bg-gray-900/70 p-2.5 rounded-lg border border-gray-700/70">
-                <div class="flex justify-between items-center text-[11px] mb-1">
-                    <span class="font-bold text-amber-300">🔥 200日線乖離率(%) ＆ 週足RSI(14)（大相場クライマックス監視パネル）</span>
-                    <span id="subClimaxHint" class="text-gray-500">金破線＝大相場クライマックス発動ライン(+60%) ※上部スライダーと連動</span>
+                <div class="flex flex-wrap justify-between items-center text-[11px] mb-1 gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-amber-300">🔥 200日線乖離率(%) ＆ 週足RSI(14)（大相場クライマックス監視パネル）</span>
+                        <span id="subClimaxVal" class="font-mono text-[11px] bg-gray-800 px-2 py-0.5 rounded border border-amber-700/70 text-yellow-200"></span>
+                    </div>
+                    <span id="subClimaxHint" class="text-gray-500 text-[10px]">金破線＝大相場クライマックス発動ライン(+60%) ※上部スライダーと連動</span>
                 </div>
                 <div class="h-[165px] relative"><canvas id="subClimaxChart"></canvas></div>
             </div>
 
             <!-- サブ2: ローリング資金フロー比 & MFI -->
             <div id="subFlowWrap" class="hidden bg-gray-900/70 p-2.5 rounded-lg border border-gray-700/70">
-                <div class="flex justify-between items-center text-[11px] mb-1">
-                    <span class="font-bold text-purple-300">🌊 ローリング資金フロー比 (5日 / 20日・起点非依存) &amp; MFI(14)</span>
-                    <span class="text-gray-500">売買代金加重モメンタム(%)：0%超＝買い優勢 / 0%未満＝売り優勢</span>
+                <div class="flex flex-wrap justify-between items-center text-[11px] mb-1 gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-purple-300">🌊 ローリング資金フロー比 (5日 / 20日・起点非依存) &amp; MFI(14)</span>
+                        <span id="subFlowVal" class="font-mono text-[11px] bg-gray-800 px-2 py-0.5 rounded border border-purple-700/70 text-yellow-200"></span>
+                    </div>
+                    <span class="text-gray-500 text-[10px]">売買代金加重モメンタム(%)：0%超＝買い優勢 / 0%未満＝売り優勢</span>
                 </div>
                 <div class="h-[160px] relative"><canvas id="subFlowChart"></canvas></div>
             </div>
 
             <!-- サブ3: 26週高値DD & 52週安値比 -->
             <div id="subDdWrap" class="hidden bg-gray-900/70 p-2.5 rounded-lg border border-gray-700/70">
-                <div class="flex justify-between items-center text-[11px] mb-1">
-                    <span class="font-bold text-rose-300">📉 26週高値からの下落率(DD26%) &amp; 52週安値からの上昇率(%)</span>
-                    <span class="text-gray-500">DD26 -22%以下＝大相場本命利確ライン / -32%以下＝最終全売ライン</span>
+                <div class="flex flex-wrap justify-between items-center text-[11px] mb-1 gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-rose-300">📉 26週高値からの下落率(DD26%) &amp; 52週安値からの上昇率(%)</span>
+                        <span id="subDdVal" class="font-mono text-[11px] bg-gray-800 px-2 py-0.5 rounded border border-rose-700/70 text-yellow-200"></span>
+                    </div>
+                    <span class="text-gray-500 text-[10px]">DD26 -22%以下＝大相場本命利確ライン / -32%以下＝最終全売ライン</span>
                 </div>
                 <div class="h-[160px] relative"><canvas id="subDdChart"></canvas></div>
             </div>
 
             <!-- サブ4: 出来高急増倍率 -->
             <div id="subVolWrap" class="hidden bg-gray-900/70 p-2.5 rounded-lg border border-gray-700/70">
-                <div class="flex justify-between items-center text-[11px] mb-1">
-                    <span class="font-bold text-emerald-300">📊 出来高急増倍率 (当日出来高 ÷ 20日平均出来高)</span>
-                    <span class="text-gray-500">1.5倍以上＝濃色ハイライト / 週足1.3倍以上＝クライマックス警戒足条件</span>
+                <div class="flex flex-wrap justify-between items-center text-[11px] mb-1 gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-emerald-300">📊 出来高急増倍率 (当日出来高 ÷ 20日平均出来高)</span>
+                        <span id="subVolVal" class="font-mono text-[11px] bg-gray-800 px-2 py-0.5 rounded border border-emerald-700/70 text-yellow-200"></span>
+                    </div>
+                    <span class="text-gray-500 text-[10px]">1.5倍以上＝濃色ハイライト / 週足1.3倍以上＝クライマックス警戒足条件</span>
                 </div>
                 <div class="h-[140px] relative"><canvas id="subVolChart"></canvas></div>
             </div>
@@ -631,8 +719,11 @@
                 <!-- 高配当サブ1：💰 配当利回り推移(%)（3段目標利回り水平線付き） -->
                 <div class="bg-gray-900/70 p-2.5 rounded-lg border border-emerald-800/70">
                     <div class="flex flex-wrap justify-between items-center text-[11px] mb-1 gap-2">
-                        <span class="font-bold text-emerald-300">💰 配当利回り(%) 過去推移 ＆ 3段目標利回り岩盤ライン</span>
-                        <span id="divSubYieldHint" class="text-gray-400 font-mono">黄破線＝打診 ／ 水破線＝本命 ／ 赤破線＝大底（過去の暴落でどこが岩盤になったか確認）</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-emerald-300">💰 配当利回り(%) 過去推移 ＆ 3段目標利回り岩盤ライン</span>
+                            <span id="divSubYieldVal" class="font-mono text-[11px] bg-gray-800 px-2 py-0.5 rounded border border-emerald-700/70 text-yellow-200"></span>
+                        </div>
+                        <span id="divSubYieldHint" class="text-gray-400 font-mono text-[10px]">黄破線＝打診 ／ 水破線＝本命 ／ 赤破線＝大底（過去の暴落でどこが岩盤になったか確認）</span>
                     </div>
                     <div class="h-[170px] relative"><canvas id="divYieldChart"></canvas></div>
                 </div>
@@ -640,8 +731,11 @@
                 <!-- 高配当サブ2：💎 PBR & PER推移 -->
                 <div id="divSubPbrWrap" class="bg-gray-900/70 p-2.5 rounded-lg border border-cyan-800/70">
                     <div class="flex flex-wrap justify-between items-center text-[11px] mb-1 gap-2">
-                        <span class="font-bold text-cyan-300">💎 PBR(左軸・倍) ＆ PER(右軸・倍) 過去推移</span>
-                        <span id="divSubPbrHint" class="text-gray-400 font-mono">翠破線＝過去最低PBR ／ 灰点線＝平均PBR</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-cyan-300">💎 PBR(左軸・倍) ＆ PER(右軸・倍) 過去推移</span>
+                            <span id="divSubPbrVal" class="font-mono text-[11px] bg-gray-800 px-2 py-0.5 rounded border border-cyan-700/70 text-yellow-200"></span>
+                        </div>
+                        <span id="divSubPbrHint" class="text-gray-400 font-mono text-[10px]">翠破線＝過去最低PBR ／ 灰点線＝平均PBR</span>
                     </div>
                     <div class="h-[160px] relative"><canvas id="divPbrChart"></canvas></div>
                 </div>
@@ -649,8 +743,11 @@
                 <!-- 高配当サブ3：🏛️ 年間配当(DPS) & BPS成長推移（トグルONで表示） -->
                 <div id="divSubBpsWrap" class="hidden bg-gray-900/70 p-2.5 rounded-lg border border-indigo-800/70">
                     <div class="flex flex-wrap justify-between items-center text-[11px] mb-1 gap-2">
-                        <span class="font-bold text-indigo-300">🏛️ 年間配当(DPS・左軸) ＆ BPS(1株純資産・右軸) 成長推移</span>
-                        <span class="text-gray-400">増配と純資産の積み上げが継続しているかを確認</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-indigo-300">🏛️ 年間配当(DPS・左軸) ＆ BPS(1株純資産・右軸) 成長推移</span>
+                            <span id="divSubBpsVal" class="font-mono text-[11px] bg-gray-800 px-2 py-0.5 rounded border border-indigo-700/70 text-yellow-200"></span>
+                        </div>
+                        <span class="text-gray-400 text-[10px]">増配と純資産の積み上げが継続しているかを確認</span>
                     </div>
                     <div class="h-[155px] relative"><canvas id="divBpsChart"></canvas></div>
                 </div>
@@ -1930,7 +2027,29 @@
                         </div>
                     </div>
                 `;
+
+                // 各サブチャートのヘッダー内にもホバー位置の正確な数値を同時表示（スクロール中でも即読取）
+                const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+                setTxt('subPbrVal', `${r.date} ｜ PBR: ${r.pbr !== null ? r.pbr + '倍' : '-'} ｜ PER: ${r.per !== null ? r.per + '倍' : '-'}`);
+                setTxt('subBpsVal', `${r.date} ｜ BPS: ${r.bps !== null ? r.bps + u : '-'} ｜ EPS(TTM): ${r.eps !== null ? r.eps + u : '-'}`);
+                setTxt('subClimaxVal', `${r.date} ｜ 200日乖離: ${r.div200 !== null ? fmtSign(r.div200) + '%' : '-'} ｜ 週足RSI14: ${r.wRsi14 ?? '-'}`);
+                setTxt('subFlowVal', `${r.date} ｜ 5日比: ${r.rf5 !== null ? fmtSign(r.rf5) + '%' : '-'} ｜ 20日比: ${r.rf20 !== null ? fmtSign(r.rf20) + '%' : '-'} ｜ MFI14: ${r.mfi14 ?? '-'}`);
+                setTxt('subDdVal', `${r.date} ｜ 26週高値DD: ${r.wDd26 !== null ? r.wDd26 + '%' : '-'} ｜ 52週安値比: ${r.wFl52 !== null ? '+' + r.wFl52 + '%' : '-'}`);
+                setTxt('subVolVal', `${r.date} ｜ 出来高倍率: ${r.volRatio !== null ? r.volRatio + '倍' : '-'}（出来高 ${Math.round(r.volume).toLocaleString()}）`);
             }
+
+            // サブチャート共通：カーソル直下に正確な値を出すリッチツールチップ設定
+            const makeSubTooltip = (labelFn) => ({
+                enabled: true,
+                backgroundColor: 'rgba(17, 24, 39, 0.94)',
+                borderColor: '#4b5563',
+                borderWidth: 1,
+                titleColor: '#fde047',
+                bodyColor: '#f3f4f6',
+                padding: 8,
+                displayColors: true,
+                callbacks: { label: labelFn }
+            });
 
             const onHoverSync = (evt, els) => {
                 if (!els || els.length === 0) return;
@@ -2080,8 +2199,8 @@
                     data: {
                         labels,
                         datasets: [
-                            { label: 'PBR (倍)', data: disp.map(r => r.pbr), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.10)', fill: true, borderWidth: 1.9, pointRadius: 0, yAxisID: 'y' },
-                            { label: 'PER (倍・上限100)', data: disp.map(r => (r.per !== null && r.per > 0) ? Math.min(r.per, 100) : null), borderColor: 'rgba(251,191,36,0.7)', borderWidth: 1.3, pointRadius: 0, yAxisID: 'yPer' }
+                            { label: 'PBR (倍)', data: disp.map(r => r.pbr), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.10)', fill: true, borderWidth: 1.9, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'y' },
+                            { label: 'PER (倍・上限100)', data: disp.map(r => (r.per !== null && r.per > 0) ? Math.min(r.per, 100) : null), borderColor: 'rgba(251,191,36,0.7)', borderWidth: 1.3, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'yPer' }
                         ]
                     },
                     options: {
@@ -2090,7 +2209,11 @@
                         onHover: onHoverSync,
                         plugins: {
                             legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
-                            tooltip: { enabled: false },
+                            tooltip: makeSubTooltip((ctx) => {
+                                const rec = disp[ctx.dataIndex];
+                                if (ctx.datasetIndex === 0) return ` PBR: ${rec && rec.pbr !== null ? rec.pbr + '倍' : '-'}`;
+                                return ` PER(実値): ${rec && rec.per !== null ? rec.per + '倍' : '-'}`;
+                            }),
                             hLinesPlugin: { lines: pbrLines }
                         },
                         scales: {
@@ -2112,8 +2235,8 @@
                     data: {
                         labels,
                         datasets: [
-                            { label: `BPS (${analyzed.unit})`, data: disp.map(r => r.bps), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,0.12)', fill: true, borderWidth: 1.8, pointRadius: 0, stepped: true, yAxisID: 'y' },
-                            { label: `EPS TTM (${analyzed.unit})`, data: disp.map(r => r.eps), borderColor: '#f472b6', borderWidth: 1.6, pointRadius: 0, stepped: true, yAxisID: 'yEps' }
+                            { label: `BPS (${analyzed.unit})`, data: disp.map(r => r.bps), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,0.12)', fill: true, borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, stepped: true, yAxisID: 'y' },
+                            { label: `EPS TTM (${analyzed.unit})`, data: disp.map(r => r.eps), borderColor: '#f472b6', borderWidth: 1.6, pointRadius: 0, pointHoverRadius: 4, stepped: true, yAxisID: 'yEps' }
                         ]
                     },
                     options: {
@@ -2122,7 +2245,7 @@
                         onHover: onHoverSync,
                         plugins: {
                             legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
-                            tooltip: { enabled: false }
+                            tooltip: makeSubTooltip((ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toLocaleString() : '-'}`)
                         },
                         scales: {
                             x: { display: false },
@@ -2144,8 +2267,8 @@
                     data: {
                         labels,
                         datasets: [
-                            { label: '200日線乖離(%)', data: disp.map(r => r.div200), borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.12)', fill: true, borderWidth: 1.8, pointRadius: 0, yAxisID: 'y' },
-                            { label: '週足RSI(14)', data: disp.map(r => r.wRsi14), borderColor: '#22d3ee', borderWidth: 1.4, pointRadius: 0, yAxisID: 'yRsi' }
+                            { label: '200日線乖離(%)', data: disp.map(r => r.div200), borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.12)', fill: true, borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'y' },
+                            { label: '週足RSI(14)', data: disp.map(r => r.wRsi14), borderColor: '#22d3ee', borderWidth: 1.4, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'yRsi' }
                         ]
                     },
                     options: {
@@ -2154,7 +2277,9 @@
                         onHover: onHoverSync,
                         plugins: {
                             legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
-                            tooltip: { enabled: false },
+                            tooltip: makeSubTooltip((ctx) => ctx.datasetIndex === 0
+                                ? ` 200日線乖離: ${ctx.parsed.y !== null ? fmtSign(ctx.parsed.y) + '%' : '-'}`
+                                : ` 週足RSI(14): ${ctx.parsed.y ?? '-'}`),
                             hLinesPlugin: {
                                 lines: [
                                     { axis: 'y', value: PARAMS.CLIMAX_DIV40, color: 'rgba(250,204,21,0.9)', width: 1.5, dash: [5, 3] },
@@ -2181,9 +2306,9 @@
                     data: {
                         labels,
                         datasets: [
-                            { label: '5日フロー比(%)', data: disp.map(r => r.rf5), borderColor: '#c084fc', borderWidth: 1.4, pointRadius: 0, yAxisID: 'y' },
-                            { label: '20日フロー比(%)', data: disp.map(r => r.rf20), borderColor: '#38bdf8', borderWidth: 1.8, pointRadius: 0, yAxisID: 'y' },
-                            { label: 'MFI(14)', data: disp.map(r => r.mfi14), borderColor: 'rgba(250, 204, 21, 0.6)', borderDash: [3, 3], borderWidth: 1.2, pointRadius: 0, yAxisID: 'yMfi' }
+                            { label: '5日フロー比(%)', data: disp.map(r => r.rf5), borderColor: '#c084fc', borderWidth: 1.4, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'y' },
+                            { label: '20日フロー比(%)', data: disp.map(r => r.rf20), borderColor: '#38bdf8', borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'y' },
+                            { label: 'MFI(14)', data: disp.map(r => r.mfi14), borderColor: 'rgba(250, 204, 21, 0.6)', borderDash: [3, 3], borderWidth: 1.2, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'yMfi' }
                         ]
                     },
                     options: {
@@ -2192,7 +2317,9 @@
                         onHover: onHoverSync,
                         plugins: {
                             legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
-                            tooltip: { enabled: false },
+                            tooltip: makeSubTooltip((ctx) => ctx.datasetIndex === 2
+                                ? ` MFI(14): ${ctx.parsed.y ?? '-'}`
+                                : ` ${ctx.dataset.label}: ${ctx.parsed.y !== null ? fmtSign(ctx.parsed.y) + '%' : '-'}`),
                             hLinesPlugin: { lines: [{ axis: 'y', value: 0, color: 'rgba(255,255,255,0.5)', width: 1.2 }] }
                         },
                         scales: {
@@ -2214,8 +2341,8 @@
                     data: {
                         labels,
                         datasets: [
-                            { label: '26週高値DD(%)', data: disp.map(r => r.wDd26), borderColor: '#fb7185', backgroundColor: 'rgba(251,113,133,0.12)', fill: true, borderWidth: 1.7, pointRadius: 0, yAxisID: 'y' },
-                            { label: '52週安値比(%)', data: disp.map(r => r.wFl52), borderColor: '#34d399', borderWidth: 1.3, pointRadius: 0, yAxisID: 'yUp' }
+                            { label: '26週高値DD(%)', data: disp.map(r => r.wDd26), borderColor: '#fb7185', backgroundColor: 'rgba(251,113,133,0.12)', fill: true, borderWidth: 1.7, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'y' },
+                            { label: '52週安値比(%)', data: disp.map(r => r.wFl52), borderColor: '#34d399', borderWidth: 1.3, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'yUp' }
                         ]
                     },
                     options: {
@@ -2224,7 +2351,9 @@
                         onHover: onHoverSync,
                         plugins: {
                             legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
-                            tooltip: { enabled: false },
+                            tooltip: makeSubTooltip((ctx) => ctx.datasetIndex === 0
+                                ? ` 26週高値DD: ${ctx.parsed.y !== null ? ctx.parsed.y + '%' : '-'}`
+                                : ` 52週安値比: ${ctx.parsed.y !== null ? '+' + ctx.parsed.y + '%' : '-'}`),
                             hLinesPlugin: {
                                 lines: [
                                     { axis: 'y', value: PARAMS.TRIM2_DD26, color: 'rgba(244,63,94,0.85)', width: 1.2 },
@@ -2262,7 +2391,10 @@
                         onHover: onHoverSync,
                         plugins: {
                             legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
-                            tooltip: { enabled: false },
+                            tooltip: makeSubTooltip((ctx) => {
+                                const rec = disp[ctx.dataIndex];
+                                return ` 出来高倍率: ${ctx.parsed.y ?? '-'}倍 (出来高 ${rec ? Math.round(rec.volume).toLocaleString() : '-'})`;
+                            }),
                             hLinesPlugin: { lines: [{ axis: 'y', value: 1.5, color: 'rgba(250,204,21,0.85)', width: 1.2 }] }
                         },
                         scales: {
@@ -2897,7 +3029,22 @@
                         </div>
                     </div>
                 `;
+                const setDTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+                setDTxt('divSubYieldVal', `${r.date} ｜ 配当利回り: ${r.divYield !== null ? r.divYield.toFixed(2) + '%' : '-'}（年間配当 ${r.dps ?? '-'}${u}）`);
+                setDTxt('divSubPbrVal', `${r.date} ｜ PBR: ${r.pbr !== null ? r.pbr + '倍' : '-'} ｜ PER: ${r.per !== null ? r.per + '倍' : '-'}`);
+                setDTxt('divSubBpsVal', `${r.date} ｜ 年間配当: ${r.dps !== null ? r.dps + u : '-'} ｜ BPS: ${r.bps !== null ? r.bps + u : '-'}`);
             }
+            const makeDivTooltip = (labelFn) => ({
+                enabled: true,
+                backgroundColor: 'rgba(17, 24, 39, 0.94)',
+                borderColor: '#4b5563',
+                borderWidth: 1,
+                titleColor: '#fde047',
+                bodyColor: '#f3f4f6',
+                padding: 8,
+                displayColors: true,
+                callbacks: { label: labelFn }
+            });
             const onDivHover = (evt, els) => { if (els && els.length > 0) updateDivHover(sliceStart + els[0].index); };
 
             const volColors = disp.map(r => {
@@ -2977,7 +3124,7 @@
                         label: '実績/予想 配当利回り(%)',
                         data: disp.map(r => r.divYield),
                         borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.14)', fill: true,
-                        borderWidth: 2.0, pointRadius: 0, yAxisID: 'y'
+                        borderWidth: 2.0, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'y'
                     }]
                 },
                 options: {
@@ -2986,7 +3133,10 @@
                     onHover: onDivHover,
                     plugins: {
                         legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
-                        tooltip: { enabled: false },
+                        tooltip: makeDivTooltip((ctx) => {
+                            const rec = disp[ctx.dataIndex];
+                            return ` 配当利回り: ${ctx.parsed.y !== null ? ctx.parsed.y.toFixed(2) + '%' : '-'} (年間配当 ${rec && rec.dps ? rec.dps + u : '-'})`;
+                        }),
                         hLinesPlugin: {
                             lines: [
                                 { axis: 'y', value: ev.rule.y1, color: 'rgba(250,204,21,0.9)', width: 1.4, dash: [5, 3] },
@@ -3017,8 +3167,8 @@
                     data: {
                         labels,
                         datasets: [
-                            { label: 'PBR (倍)', data: disp.map(r => r.pbr), borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,0.10)', fill: true, borderWidth: 1.8, pointRadius: 0, yAxisID: 'y' },
-                            { label: 'PER (倍・上限60)', data: disp.map(r => (r.per !== null && r.per > 0) ? Math.min(r.per, 60) : null), borderColor: 'rgba(251,191,36,0.7)', borderWidth: 1.3, pointRadius: 0, yAxisID: 'yPer' }
+                            { label: 'PBR (倍)', data: disp.map(r => r.pbr), borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,0.10)', fill: true, borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'y' },
+                            { label: 'PER (倍・上限60)', data: disp.map(r => (r.per !== null && r.per > 0) ? Math.min(r.per, 60) : null), borderColor: 'rgba(251,191,36,0.7)', borderWidth: 1.3, pointRadius: 0, pointHoverRadius: 4, yAxisID: 'yPer' }
                         ]
                     },
                     options: {
@@ -3027,7 +3177,11 @@
                         onHover: onDivHover,
                         plugins: {
                             legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
-                            tooltip: { enabled: false },
+                            tooltip: makeDivTooltip((ctx) => {
+                                const rec = disp[ctx.dataIndex];
+                                if (ctx.datasetIndex === 0) return ` PBR: ${rec && rec.pbr !== null ? rec.pbr + '倍' : '-'}`;
+                                return ` PER(実値): ${rec && rec.per !== null ? rec.per + '倍' : '-'}`;
+                            }),
                             hLinesPlugin: {
                                 lines: [
                                     { axis: 'y', value: ps.minPbr, color: 'rgba(52,211,153,0.9)', width: 1.4, dash: [5, 3] },
@@ -3053,15 +3207,18 @@
                     data: {
                         labels,
                         datasets: [
-                            { label: `年間配当 DPS (${u})`, data: disp.map(r => r.dps), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.12)', fill: true, borderWidth: 1.9, pointRadius: 0, stepped: true, yAxisID: 'y' },
-                            { label: `BPS (${u})`, data: disp.map(r => r.bps), borderColor: '#818cf8', borderWidth: 1.6, pointRadius: 0, stepped: true, yAxisID: 'yBps' }
+                            { label: `年間配当 DPS (${u})`, data: disp.map(r => r.dps), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.12)', fill: true, borderWidth: 1.9, pointRadius: 0, pointHoverRadius: 4, stepped: true, yAxisID: 'y' },
+                            { label: `BPS (${u})`, data: disp.map(r => r.bps), borderColor: '#818cf8', borderWidth: 1.6, pointRadius: 0, pointHoverRadius: 4, stepped: true, yAxisID: 'yBps' }
                         ]
                     },
                     options: {
                         responsive: true, maintainAspectRatio: false, animation: false,
                         interaction: { mode: 'index', intersect: false },
                         onHover: onDivHover,
-                        plugins: { legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } }, tooltip: { enabled: false } },
+                        plugins: {
+                            legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
+                            tooltip: makeDivTooltip((ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toLocaleString() : '-'}`)
+                        },
                         scales: {
                             x: { display: false },
                             y: { position: 'left', grid: { color: '#374151' }, ticks: { color: '#34d399' } },
