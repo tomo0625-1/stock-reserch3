@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本株＆米国株 起点非依存・新4段階＆VPVR可視化ツール Ver.38</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <style>
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #1f2937; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-3 md:p-6 font-sans">
+    <div class="max-w-7xl mx-auto space-y-5">
+
+        <!-- ヘッダー＆データ入力セクション -->
+        <div class="bg-gray-800 p-5 rounded-xl border border-gray-700 shadow-lg">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl md:text-2xl font-bold text-emerald-400">起点非依存・新4段階アラート × 価格帯別出来高(VPVR) 可視化ツール</h1>
+                        <span class="bg-amber-900/80 text-amber-300 text-xs px-2 py-0.5 rounded border border-amber-500/70 font-semibold">Ver.38 バックテスト最適版 (GAS Ver.5同期)</span>
+                        <span id="dataModeBadge" class="hidden text-xs px-2 py-0.5 rounded border font-semibold"></span>
+                    </div>
+                    <p class="text-xs md:text-sm text-gray-400 mt-1">
+                        データ取得期間に一切左右されない起点非依存ロジック（120日VPVR・ATR正規化乖離・RSI・ローリング資金フロー比）で、打診買い／本気買い／半分売り／全売りの4段階を判定。
+                    </p>
+                </div>
+
+                <div class="flex flex-col gap-2 bg-gray-900 p-3 rounded-lg border border-gray-700 w-full lg:w-auto">
+                    <label class="text-xs text-gray-400">データソース (Colab Ver.5[3.8年] / Ver.4[全期間] / 旧CSVすべて対応):</label>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="file" id="csvFileInput" accept=".csv" class="text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer">
+                        <span class="text-gray-500 text-xs">または</span>
+                        <button id="loadDemoBtn" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-1.5 rounded transition shadow font-semibold">デモデータ(3.5年OHLCV)で確認</button>
+                    </div>
+                    <p id="loadStatusText" class="text-[10px] text-gray-500">推奨列: 日付, 銘柄コード, 銘柄名, 業種, 始値, 高値, 安値, 終値, 出来高, 前日比(%), 売買代金</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新・解説書（新4段階ルール＋全期間26年バックテスト結果付き） -->
+        <div class="bg-gray-800 rounded-xl border border-gray-700 shadow-lg overflow-hidden">
+            <button id="toggleGuideBtn" class="w-full px-5 py-3 bg-gray-800 hover:bg-gray-700/60 flex justify-between items-center text-left text-sm font-bold text-yellow-400 border-b border-gray-700/60 transition">
+                <span class="flex items-center gap-2">📖 【解説書】新・4段階アラートルール ＆ 26年バックテスト検証結果（GAS Ver.5完全準拠・クリックで開閉）</span>
+                <span id="guideArrow" class="text-xs text-gray-400">▼ 表示</span>
+            </button>
+
+            <div id="guideContent" class="hidden p-5 bg-gray-900/95 text-xs space-y-5 divide-y divide-gray-800">
+                <!-- 1. 4段階アラートルール定義 -->
+                <div class="pb-2">
+                    <h3 class="text-amber-400 font-bold text-sm mb-2">⚡ 新・4段階アラート判定ルール（100%起点非依存：1年・3年・全期間どこで切っても判定ズレゼロ）</h3>
+                    <div class="overflow-x-auto rounded border border-gray-700">
+                        <table class="w-full text-left border-collapse text-[11px] text-gray-300 bg-gray-800">
+                            <thead>
+                                <tr class="bg-gray-900/90 border-b border-gray-700 text-gray-400">
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">段階 / チャート印</th>
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">玉数目安</th>
+                                    <th class="p-2 border-r border-gray-700">発動条件（起点非依存特徴量 ＋ 120日VPVR）</th>
+                                    <th class="p-2">実戦アクション＆リスク管理</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-700/50">
+                                <tr>
+                                    <td class="p-2 font-bold text-indigo-300 border-r border-gray-700 whitespace-nowrap">1. ⚓ 打診買い<br><span class="text-[10px] text-indigo-400">(●藍丸)</span></td>
+                                    <td class="p-2 border-r border-gray-700 whitespace-nowrap font-bold text-indigo-200">0.5玉<br>(少額打診)</td>
+                                    <td class="p-2 border-r border-gray-700">
+                                        <strong>200日線崩壊除外強化版（div200 &gt; -15% ＆ VPVR上値しこり &lt; 50%）</strong>の下で以下いずれか：<br>
+                                        ① <strong>RSI底打ち5日線奪還</strong>：直近5日以内に <code>RSI(14) &lt; 30</code> → 本日 5日線を陽線奪還<br>
+                                        ② <strong>売られすぎ出来高反発</strong>：<code>RSI(14) &lt; 30</code> ＆ <code>z_ma25 &lt; -1.8</code> ＋ 強い陽線（引け位置≧55%・+1%以上）＋ 出来高1.2倍以上
+                                    </td>
+                                    <td class="p-2 text-gray-400">大底反発の初動を少額で拾う。本気買いが出たら+0.5玉増し玉（昇格）。初期損切りは <strong>-2.5 ATR</strong>（-7〜-12%）、25日線回復＋含み益+8%で半分利確。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-bold text-yellow-300 border-r border-gray-700 whitespace-nowrap">2. 👑 本気買い<br><span class="text-[10px] text-yellow-400">(★金星)</span></td>
+                                    <td class="p-2 border-r border-gray-700 whitespace-nowrap font-bold text-yellow-200">1.0玉<br>(主力本命)</td>
+                                    <td class="p-2 border-r border-gray-700">
+                                        <strong>【柱A：底打ち出来高転換】</strong>直近10日以内に <code>z_ma25 &lt; -1.5</code> → 5日線陽線奪還 ＋ 出来高1.5倍以上 ＋ 前日比+2.0%以上 ＋ 上値しこり &lt; 35%<br>
+                                        <strong>【柱B：VPVR POC上抜けブレイク】</strong>120日最大出来高帯(<strong>POC</strong>)を上抜け ＋ 出来高1.3倍以上 ＋ 陽線(+0.8%以上) ＋ 200日線上 ＋ 非過熱(<code>z_ma25 &lt; 2.5</code>) ＋ 上値しこり &lt; 25%
+                                    </td>
+                                    <td class="p-2 text-gray-400">リスクリワード・PF最上位の主力エントリー（10日クールダウン）。初期損切り <strong>-2.5 ATR</strong>、以降はATR防衛線（25日線-1.0ATR）で追従。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-bold text-orange-300 border-r border-gray-700 whitespace-nowrap">3. 🟠 半分売り<br><span class="text-[10px] text-orange-400">(◆橙菱形)</span></td>
+                                    <td class="p-2 border-r border-gray-700 whitespace-nowrap font-bold text-orange-200">保有玉の<br>50%利確</td>
+                                    <td class="p-2 border-r border-gray-700">
+                                        ① <strong>過熱5日線割れ</strong>：(120日POC比 +20%以上 または 直近5日BB-Z ≧ 2.2) ＆ 60日安値比 +25%以上 ＋ 5日線割れ陰線<br>
+                                        ② <strong>クライマックス天井足</strong>：(25日乖離+15%以上 または 20日騰落+25%以上 または MFI14≧75＆RSI14≧68) ＆ 60日安値比+20%以上 ＋ 天井警戒足（上ヒゲ・大陰線・かぶせ・つつみ・逆V字）＋ 出来高1.3倍以上
+                                    </td>
+                                    <td class="p-2 text-gray-400">含み益+6%以上で発動したら<strong>半分利確</strong>し、残り玉の損切りを<strong>買値(+0.5%建値ストップ)へ引き上げ</strong>て負けなし状態を確定。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-bold text-red-400 border-r border-gray-700 whitespace-nowrap">4. 🚨 全売り<br><span class="text-[10px] text-red-400">(✕赤バツ)</span></td>
+                                    <td class="p-2 border-r border-gray-700 whitespace-nowrap font-bold text-red-300">残り全決済<br>(撤退防衛)</td>
+                                    <td class="p-2 border-r border-gray-700">
+                                        ① <strong>ATR正規化25日線割れ</strong>：<code>z_ma25</code>（(終値−25日線)/ATR14）が <strong>-1.0 ATR</strong> を下抜け<br>
+                                        ② <strong>急落25日線割れ</strong>：前日25日線上 → 本日 <strong>大陰線（実体 -1.4 ATR以下）</strong>で25日線割れ<br>
+                                        ③ <strong>保有株トレーリング／ストップ</strong>（GAS保有管理）：含み益+12%以降の最高値から <strong>-3.5 ATR</strong> 反落、または買値比 <strong>-2.5 ATR</strong> 割れ
+                                    </td>
+                                    <td class="p-2 text-gray-400">銘柄のボラティリティに応じた自動防衛ライン。高ボラ株のノイズ振り落としを防ぎつつ、トレンド崩壊での大損を遮断。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. バックテスト検証結果サマリー -->
+                <div class="pt-4 pb-2 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div>
+                        <h3 class="text-emerald-400 font-bold text-sm mb-2">📊 26年バックテスト実績（全59銘柄・262,126行 / 学習IS vs 検証OOS分離）</h3>
+                        <div class="overflow-x-auto rounded border border-gray-700">
+                            <table class="w-full text-left border-collapse text-[11px] text-gray-300 bg-gray-800">
+                                <thead>
+                                    <tr class="bg-gray-900/90 border-b border-gray-700 text-gray-400">
+                                        <th class="p-1.5 border-r border-gray-700">検証区分（往復終値シミュ）</th>
+                                        <th class="p-1.5 border-r border-gray-700 text-right">回数</th>
+                                        <th class="p-1.5 border-r border-gray-700 text-right">勝率</th>
+                                        <th class="p-1.5 border-r border-gray-700 text-right">平均損益</th>
+                                        <th class="p-1.5 border-r border-gray-700 text-right">RR比</th>
+                                        <th class="p-1.5 text-right">PF</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-700/50 font-mono">
+                                    <tr class="bg-emerald-950/30">
+                                        <td class="p-1.5 border-r border-gray-700 font-sans font-bold text-emerald-300">学習IS全体 (2000–2021)</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">1,142</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">44.9%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right text-emerald-300">+2.05%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">1.91</td>
+                                        <td class="p-1.5 text-right font-bold text-emerald-300">1.56</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1.5 border-r border-gray-700 font-sans pl-4">└ 本気買い(出来高転換)</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">475</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">42.5%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">+3.45%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">2.50</td>
+                                        <td class="p-1.5 text-right font-bold text-yellow-300">1.85</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1.5 border-r border-gray-700 font-sans pl-4">└ 本気買い(POC上抜け)</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">345</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">44.1%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">+1.95%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">2.20</td>
+                                        <td class="p-1.5 text-right font-bold text-yellow-300">1.73</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1.5 border-r border-gray-700 font-sans pl-4">└ 打診→本気昇格</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">19</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">42.1%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">+2.50%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">2.56</td>
+                                        <td class="p-1.5 text-right font-bold text-yellow-300">1.86</td>
+                                    </tr>
+                                    <tr class="bg-sky-950/30">
+                                        <td class="p-1.5 border-r border-gray-700 font-sans font-bold text-sky-300">検証OOS全体 (2022–2026)</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">381</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">42.3%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right text-sky-300">+2.21%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">1.97</td>
+                                        <td class="p-1.5 text-right font-bold text-sky-300">1.44</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1.5 border-r border-gray-700 font-sans pl-4">└ 本気買い(POC上抜け)</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">117</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">43.6%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">+3.28%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">2.22</td>
+                                        <td class="p-1.5 text-right font-bold text-yellow-300">1.72</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1.5 border-r border-gray-700 font-sans pl-4">└ 本気買い(出来高転換)</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">180</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">37.2%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">+2.45%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">2.42</td>
+                                        <td class="p-1.5 text-right font-bold text-yellow-300">1.43</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1.5 border-r border-gray-700 font-sans pl-4">└ 打診買い(40日単発評価)</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">110</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">66.4%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">+6.16%</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">1.89</td>
+                                        <td class="p-1.5 text-right font-bold text-emerald-300">2.48–3.21</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-1">※打診買いは200日線乖離&gt;-15%＆5日線奪還の強化により、暴落相場を含む22年間(IS)のPFを0.84→0.99へ改善し、本気買い昇格時のPFはIS 1.86 / OOS 1.59を達成。市場別でも日本株(IS PF1.80)・米国個別株(OOS PF1.46)・全ETF(OOS PF1.50)と安定。</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-purple-400 font-bold text-sm mb-2">🧱 価格帯別出来高（120日VPVR・上値しこり）の見方と検証結果</h3>
+                        <div class="overflow-x-auto rounded border border-gray-700 mb-2">
+                            <table class="w-full text-left border-collapse text-[11px] text-gray-300 bg-gray-800">
+                                <thead>
+                                    <tr class="bg-gray-900/90 border-b border-gray-700 text-gray-400">
+                                        <th class="p-1.5 border-r border-gray-700">上値しこり比率 (+1〜+15%帯)</th>
+                                        <th class="p-1.5 border-r border-gray-700 text-right">IS 40日平均 / PF</th>
+                                        <th class="p-1.5 text-right">OOS 40日平均</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-700/50 font-mono">
+                                    <tr>
+                                        <td class="p-1.5 border-r border-gray-700 font-sans text-emerald-300 font-bold">0〜5%（上値真空地帯）</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right text-emerald-300">+3.02% / PF 1.83</td>
+                                        <td class="p-1.5 text-right text-emerald-300">+4.00%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1.5 border-r border-gray-700 font-sans text-sky-300">5〜15%（しこり薄・健全）</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">+2.99% / PF 1.64</td>
+                                        <td class="p-1.5 text-right">+3.55%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1.5 border-r border-gray-700 font-sans text-orange-300">30〜50%（戻り売り壁あり）</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">+2.28% / PF 1.49</td>
+                                        <td class="p-1.5 text-right">+3.05%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1.5 border-r border-gray-700 font-sans text-red-400">50%以上（超厚しこり壁）</td>
+                                        <td class="p-1.5 border-r border-gray-700 text-right">+1.34% / PF 1.31</td>
+                                        <td class="p-1.5 text-right">+2.83%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <ul class="text-[11px] text-gray-400 space-y-1 list-disc pl-4">
+                            <li><strong class="text-yellow-300">POC（金色破線）</strong>：直近120営業日（信用6ヶ月期日）で最も出来高が集中した価格帯。上抜けると強い支持帯へ変化。</li>
+                            <li><strong class="text-emerald-300">横棒の色分け</strong>：右端から左へ伸びるバーはOHLC加重（実体60%・高値20%・安値20%）で推計。緑＝陽線日由来、赤＝陰線日由来。</li>
+                            <li><strong class="text-purple-300">ローリング資金フロー比</strong>：固定日からの累積残高を廃止し、直近5/10/20日の売買代金加重騰落率（%）で資金の勢いを比較。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 0. 最新日 新4段階アラート一覧（優先度順） -->
+        <div id="latestAlertSection" class="bg-gray-800 p-4 rounded-xl border border-amber-700/50 shadow-lg hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-2 mb-3 border-b border-gray-700">
+                <div>
+                    <h2 class="text-base font-bold text-amber-300 flex items-center gap-2">
+                        <span>🔔 最新日 新4段階アラート一覧</span>
+                        <span id="latestAlertCountBadge" class="text-xs bg-amber-900/80 text-amber-200 px-2 py-0.5 rounded border border-amber-600/60">0件</span>
+                    </h2>
+                    <p class="text-[11px] text-gray-400">優先順：🚨全売り ＞ 🟠半分売り ＞ 👑本気買い ＞ ⚓打診買い（クリックでチャートへ即移動・VPVRしこり確認可）</p>
+                </div>
+                <div class="flex items-center gap-1 bg-gray-900 p-1 rounded border border-gray-700 text-[11px]">
+                    <button data-af="ALL" class="alert-filter-btn px-2 py-0.5 rounded bg-amber-600 text-white font-bold transition">全4段階</button>
+                    <button data-af="BUY" class="alert-filter-btn px-2 py-0.5 rounded bg-gray-800 text-gray-300 hover:bg-gray-700 transition">👑本気 / ⚓打診</button>
+                    <button data-af="SELL" class="alert-filter-btn px-2 py-0.5 rounded bg-gray-800 text-gray-300 hover:bg-gray-700 transition">🚨全売 / 🟠半売</button>
+                </div>
+            </div>
+            <div id="latestAlertGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[250px] overflow-y-auto pr-1 scrollbar-thin"></div>
+        </div>
+
+        <!-- 1. メインチャート＆段階的ON/OFFサブパネル -->
+        <div class="bg-gray-800 p-4 md:p-5 rounded-xl border border-gray-700 flex flex-col space-y-3 shadow-lg">
+            <!-- 上段コントロールバー -->
+            <div class="flex flex-col gap-2.5 pb-3 border-b border-gray-700">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex items-center gap-1 bg-gray-900 p-1 rounded-lg border border-gray-700">
+                        <span class="text-xs text-gray-400 px-1 font-semibold">絞り込み:</span>
+                        <button data-cat="ALL" class="cat-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition">ALL</button>
+                        <button data-cat="JP" class="cat-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">日本株</button>
+                        <button data-cat="US" class="cat-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">米国株</button>
+                        <button data-cat="ETF" class="cat-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">ETF</button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-medium text-gray-300">銘柄:</span>
+                        <select id="stockSelect" class="bg-gray-900 border-2 border-emerald-700/60 hover:border-emerald-500 text-sm text-gray-100 px-2.5 py-1 rounded focus:outline-none focus:border-emerald-500 w-56 transition-colors cursor-ns-resize">
+                            <option value="">データ未入力</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1 bg-gray-900 p-1 rounded-lg border border-gray-700">
+                        <span class="text-xs text-gray-400 px-1">表示期間:</span>
+                        <button data-cdays="60" class="chart-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">60日</button>
+                        <button data-cdays="180" class="chart-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition">180日</button>
+                        <button data-cdays="250" class="chart-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">1年</button>
+                        <button data-cdays="750" class="chart-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">3年</button>
+                        <button data-cdays="99999" class="chart-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">全期間</button>
+                    </div>
+
+                    <!-- VPVR モード切替 -->
+                    <div class="flex items-center gap-1 bg-gray-900 p-1 rounded-lg border border-amber-700/60">
+                        <span class="text-xs text-amber-300 px-1 font-semibold">VPVR価格帯出来高:</span>
+                        <button data-vpvr="120" class="vpvr-btn text-xs px-2 py-0.5 rounded bg-amber-600 text-white font-bold transition">120日(信用6M)</button>
+                        <button data-vpvr="VISIBLE" class="vpvr-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">表示期間</button>
+                        <button data-vpvr="OFF" class="vpvr-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">OFF</button>
+                    </div>
+                </div>
+
+                <!-- メインチャート線トグル（初期は最低限ON、必要なものだけ追加表示） -->
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="text-gray-400 font-semibold mr-1">メイン線:</span>
+                    <button id="toggleStageMarksBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-amber-600/80 border-amber-400 text-white">4段階印: ON</button>
+                    <button id="toggleMA25Btn" class="px-2 py-0.5 rounded border font-semibold transition bg-sky-600/80 border-sky-400 text-white">25日線: ON</button>
+                    <button id="toggleMA200Btn" class="px-2 py-0.5 rounded border font-semibold transition bg-emerald-700/80 border-emerald-400 text-white">200日線: ON</button>
+                    <button id="toggleMA5Btn" class="px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400">5日線: OFF</button>
+                    <button id="toggleMA75Btn" class="px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400">75日線: OFF</button>
+                    <button id="toggleAtrStopBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400">ATR防衛線(-1ATR): OFF</button>
+                    <button id="toggleBBBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400">ボリンジャー±2σ: OFF</button>
+                    <button id="toggleVolBarBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400">出来高バー: OFF</button>
+                </div>
+
+                <!-- 下部サブパネル（オシレーター・資金フロー・ATR・出来高倍率）ON/OFF -->
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="text-gray-400 font-semibold mr-1">サブグラフ表示:</span>
+                    <button id="toggleSubRsiBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-cyan-700/80 border-cyan-400 text-white">RSI(14) &amp; ストキャス: ON</button>
+                    <button id="toggleSubFlowBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400">ローリング資金フロー比 &amp; MFI: OFF</button>
+                    <button id="toggleSubAtrBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400">ATR乖離(z25) &amp; 60日DD: OFF</button>
+                    <button id="toggleSubVolBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400">出来高急増倍率: OFF</button>
+                </div>
+            </div>
+
+            <!-- 選択銘柄の最新日 4段階＋VPVR診断カード -->
+            <div id="summaryCard" class="hidden grid grid-cols-1 md:grid-cols-4 gap-2.5 bg-gray-900/80 p-3 rounded-lg border border-gray-700 text-xs"></div>
+
+            <!-- ホバー日専用 リアルタイム詳細パネル（全特徴量を1箇所に集約） -->
+            <div id="hoverInfoPanel" class="bg-gray-900/95 p-3 rounded-lg border border-gray-700/90 text-xs text-gray-300 transition-all min-h-[88px] flex items-center">
+                <p class="text-gray-500 text-xs text-center w-full">💡 CSVまたはデモデータを読み込んでチャート上にマウスを乗せると、その日のOHLC・VPVR上値しこり・POC距離・RSI/MFI・ATR乖離・ローリング資金フロー比・4段階判定が表示されます</p>
+            </div>
+
+            <!-- メイン株価＋TradingView風VPVRチャート -->
+            <div class="flex-grow min-h-[460px] relative">
+                <canvas id="mainChart"></canvas>
+            </div>
+
+            <!-- 凡例バー -->
+            <div class="bg-gray-900/80 p-2 rounded-lg border border-gray-700/60 text-[10.5px] text-gray-400 flex flex-wrap gap-x-4 gap-y-1">
+                <span><strong class="text-yellow-400">― 黄:</strong> 株価</span>
+                <span><strong class="text-sky-400">― 水:</strong> 25日線</span>
+                <span><strong class="text-emerald-400">― 緑:</strong> 200日線</span>
+                <span><strong class="text-amber-300 border-b border-dashed border-amber-300">-- 金破線:</strong> 120日POC(最大出来高帯)</span>
+                <span><strong class="text-emerald-300">▬緑</strong>/<strong class="text-rose-400">▬赤(右端):</strong> VPVR価格帯出来高</span>
+                <span class="text-gray-600">|</span>
+                <span class="text-yellow-300 font-bold">★金星＝👑本気買い</span>
+                <span class="text-indigo-300 font-bold">●藍丸＝⚓打診買い</span>
+                <span class="text-orange-300 font-bold">◆橙菱＝🟠半分売り</span>
+                <span class="text-red-400 font-bold">✕赤バツ＝🚨全売り</span>
+            </div>
+
+            <!-- 下部サブチャート群（トグル連動） -->
+            <div id="subRsiWrap" class="bg-gray-900/70 p-2.5 rounded-lg border border-gray-700/70">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                    <span class="font-bold text-cyan-300">📈 RSI(14) &amp; ストキャスティクス(%K / %D)</span>
+                    <span class="text-gray-500">基準: 30以下＝売られすぎ(打診圏) / 70以上＝過熱警戒</span>
+                </div>
+                <div class="h-[155px] relative"><canvas id="subRsiChart"></canvas></div>
+            </div>
+
+            <div id="subFlowWrap" class="hidden bg-gray-900/70 p-2.5 rounded-lg border border-gray-700/70">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                    <span class="font-bold text-purple-300">🌊 ローリング資金フロー比 (5日 / 10日 / 20日・起点非依存) &amp; MFI(14)</span>
+                    <span class="text-gray-500">売買代金加重モメンタム(%)：0%超＝買い優勢 / 0%未満＝売り優勢</span>
+                </div>
+                <div class="h-[165px] relative"><canvas id="subFlowChart"></canvas></div>
+            </div>
+
+            <div id="subAtrWrap" class="hidden bg-gray-900/70 p-2.5 rounded-lg border border-gray-700/70">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                    <span class="font-bold text-rose-300">⚡ ATR正規化25日乖離 (z_ma25) &amp; 60日高値ドローダウン (DD60%)</span>
+                    <span class="text-gray-500">z_ma25：-1.5以下＝底打ち圏 / -1.0割れ＝全売り防衛 / +2.5超＝過熱</span>
+                </div>
+                <div class="h-[165px] relative"><canvas id="subAtrChart"></canvas></div>
+            </div>
+
+            <div id="subVolWrap" class="hidden bg-gray-900/70 p-2.5 rounded-lg border border-gray-700/70">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                    <span class="font-bold text-emerald-300">📊 出来高急増倍率 (当日出来高 ÷ 20日平均出来高)</span>
+                    <span class="text-gray-500">1.5倍以上＝大商い転換・ブレイク条件 / 1.3倍以上＝POC突破・天井警戒</span>
+                </div>
+                <div class="h-[140px] relative"><canvas id="subVolChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- 2. 個別株とETF 起点非依存スクリーニング (左右2カラム) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-gray-800 p-4 rounded-xl border border-gray-700 flex flex-col max-h-[520px]">
+                <div class="mb-3 border-b border-gray-700 pb-2">
+                    <h2 class="text-base font-semibold text-gray-200">個別株 スクリーニング（起点非依存フロー × VPVRしこり）</h2>
+                    <p class="text-xs text-gray-400">※5/10/20日ローリング資金フロー比で分類（上値しこり比率・RSI14・4段階アラート併記）</p>
+                </div>
+                <div id="groupingTableContainer" class="flex-grow overflow-y-auto space-y-3 pr-2 scrollbar-thin">
+                    <p class="text-xs text-gray-500 mt-4 text-center">データを読み込んでください</p>
+                </div>
+            </div>
+
+            <div class="bg-gray-800 p-4 rounded-xl border border-gray-700 flex flex-col max-h-[520px]">
+                <div class="mb-3 border-b border-gray-700 pb-2">
+                    <h2 class="text-base font-semibold text-gray-200">ETF・市場指数 スクリーニング</h2>
+                    <p class="text-xs text-gray-400">※日本・米国・韓国・テーマETFの資金モメンタム＆しこり状況</p>
+                </div>
+                <div id="etfGroupingTableContainer" class="flex-grow overflow-y-auto space-y-3 pr-2 scrollbar-thin">
+                    <p class="text-xs text-gray-500 mt-4 text-center">データを読み込んでください</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. セクター別 ローリング資金フロー比 -->
+        <div class="bg-gray-800 p-5 rounded-xl border border-gray-700 flex flex-col">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-200">セクター別 ローリング資金フロー比（売買代金加重モメンタム %）</h2>
+                    <p class="text-xs text-gray-400">期間中の「(騰落率×売買代金)合計 ÷ 総売買代金」をセクター平均で比較（通貨・規模に左右されず日米を公平比較）</p>
+                </div>
+                <div class="flex items-center gap-1 bg-gray-900 p-1 rounded-lg border border-gray-700">
+                    <span class="text-xs text-gray-400 px-1">期間:</span>
+                    <button data-sdays="5" class="sector-trend-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">5日</button>
+                    <button data-sdays="20" class="sector-trend-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition">20日</button>
+                    <button data-sdays="60" class="sector-trend-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition">60日</button>
+                </div>
+            </div>
+            <div class="flex-grow min-h-[250px] relative">
+                <canvas id="sectorChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 4. 指定日付 時系列マトリクス -->
+        <div class="bg-gray-800 p-5 rounded-xl border border-gray-700 space-y-4">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-gray-700 pb-3 gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-yellow-400">🗓️ 指定日付 時系列4段階判定・資金フロー比・しこり比較マトリクス</h2>
+                    <p class="text-xs text-gray-400">各時点のローリングフロー判定・4段階シグナル・RSI14・ATR乖離・25日乖離・終値を比較表示します。</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 bg-gray-900 p-2 rounded-lg border border-gray-700">
+                    <span class="text-xs text-gray-300 font-semibold">比較日付の追加:</span>
+                    <select id="matrixDatePicker" class="bg-gray-800 border border-gray-600 text-xs text-gray-200 px-2 py-1 rounded focus:outline-none focus:border-yellow-400">
+                        <option value="">CSV読み込み後に選択</option>
+                    </select>
+                    <button id="addMatrixDateBtn" class="bg-yellow-600 hover:bg-yellow-500 text-gray-900 text-xs font-bold px-3 py-1 rounded transition shadow">追加</button>
+                    <button id="resetMatrixDatesBtn" class="bg-gray-700 hover:bg-gray-600 text-gray-300 text-xs px-2 py-1 rounded transition">初期状態に復元</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr id="matrixTableHeader" class="bg-gray-900/80 border-b border-gray-700 text-gray-300 font-semibold">
+                            <th class="p-2.5 min-w-[160px] sticky left-0 bg-gray-900 z-10 border-r border-gray-700">銘柄名 / コード</th>
+                        </tr>
+                    </thead>
+                    <tbody id="matrixTableBody" class="divide-y divide-gray-700/60 text-gray-300">
+                        <tr><td colspan="5" class="p-4 text-center text-gray-500">データを読み込むと時系列マトリクスが表示されます</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 定数・状態管理（GAS Ver.5 と完全同一しきい値）
+        // =====================================================================
+        const VPVR_WIN = 120;
+        const VPVR_BINS = 24;
+        const etfSectors = ["日本市場", "米国市場", "韓国市場", "セクター・テーマ"];
+
+        let rawGroupedMap = new Map();     // code -> { meta, bars[], isJP, unit, hasOHLC }
+        let analyzedCache = new Map();     // code -> full analyzed object (lazy VPVR series on demand)
+        let latestSummaryMap = new Map();  // code -> fast latest-day summary (computed for all 59 tickers immediately)
+
+        let mainChartInst = null;
+        let subRsiInst = null;
+        let subFlowInst = null;
+        let subAtrInst = null;
+        let subVolInst = null;
+        let sectorChartInst = null;
+
+        let selectedChartDays = 180;
+        let selectedSectorDays = 20;
+        let selectedCategory = 'ALL';
+        let selectedAlertFilter = 'ALL';
+        let vpvrMode = '120'; // '120' | 'VISIBLE' | 'OFF'
+        let matrixSelectedDates = [];
+        let allDatesDesc = [];
+
+        // メインチャート線トグル（初期表示は最小限スッキリ）
+        let showStageMarks = true;
+        let showMA25 = true;
+        let showMA200 = true;
+        let showMA5 = false;
+        let showMA75 = false;
+        let showAtrStop = false;
+        let showBB = false;
+        let showVolBar = false;
+
+        // サブパネルトグル（初期はRSI/ストキャスのみON）
+        let showSubRsi = true;
+        let showSubFlow = false;
+        let showSubAtr = false;
+        let showSubVol = false;
+
+        // VPVR描画用カレントプロファイル（プラグイン参照用）
+        let currentVpvrProfile = null;
+
+        function round1(v) { return Math.round(v * 10) / 10; }
+        function round2(v) { return Math.round(v * 100) / 100; }
+        function fmtSign(v) { return v > 0 ? `+${v}` : `${v}`; }
+
+        function isJapaneseTicker(code, sector) {
+            const c = String(code || '').trim();
+            if (/^[0-9][0-9A-Za-z]{3}$/.test(c)) return true;
+            if (String(sector || '').includes('日本')) return true;
+            return false;
+        }
+
+        function getAssetCategory(meta) {
+            const code = String(meta.code || '');
+            const name = String(meta.name || '');
+            const sector = String(meta.sector || '');
+            if (etfSectors.includes(sector) || name.includes('ETF') || sector.includes('ETF')) return 'ETF';
+            if (sector.startsWith('米国') || /^[A-Za-z]+$/.test(code)) return 'US';
+            return 'JP';
+        }
+
+        function cleanAnomalyRows(rows) {
+            const cleaned = [];
+            let i = 0;
+            while (i < rows.length) {
+                const cur = rows[i];
+                if (!Number.isFinite(cur.close) || cur.close <= 0) { i++; continue; }
+                if (cleaned.length === 0) { cleaned.push(cur); i++; continue; }
+                const prevClose = cleaned[cleaned.length - 1].close;
+                // 祝日ゴースト行除去
+                if (cur.volume === 0 && cur.open === cur.high && cur.high === cur.low && cur.low === cur.close && Math.abs(cur.close - prevClose) < 1e-9) {
+                    i++; continue;
+                }
+                const isDropSpike = cur.close < prevClose * 0.35;
+                const isJumpSpike = cur.close > prevClose * 3.00;
+                if (isDropSpike || isJumpSpike) {
+                    let rec = -1;
+                    for (let k = i + 1; k <= Math.min(rows.length - 1, i + 3); k++) {
+                        const nc = rows[k].close;
+                        if (isDropSpike && nc >= prevClose * 0.70) { rec = k; break; }
+                        if (isJumpSpike && nc <= prevClose * 1.40) { rec = k; break; }
+                    }
+                    if (rec !== -1) { i = rec; continue; }
+                }
+                cleaned.push(cur);
+                i++;
+            }
+            return cleaned;
+        }
+
+        // =====================================================================
+        // OHLC加重 VPVR（価格帯別出来高）計算エンジン
+        // =====================================================================
+        function calcVpvrWindow(bars, startIdx, endIdx, nBins = VPVR_BINS) {
+            if (endIdx < startIdx) return null;
+            let pMin = Infinity, pMax = -Infinity;
+            for (let i = startIdx; i <= endIdx; i++) {
+                if (bars[i].low < pMin) pMin = bars[i].low;
+                if (bars[i].high > pMax) pMax = bars[i].high;
+            }
+            if (!Number.isFinite(pMin) || !Number.isFinite(pMax) || pMax <= pMin) return null;
+
+            const pRng = pMax - pMin;
+            const binStep = pRng / nBins;
+            const upBins = new Float64Array(nBins);
+            const dnBins = new Float64Array(nBins);
+            const totBins = new Float64Array(nBins);
+
+            const curClose = bars[endIdx].close;
+            const loOv = curClose * 1.01, hiOv = curClose * 1.15;
+            const loSp = curClose * 0.85, hiSp = curClose * 0.99;
+
+            let totalVol = 0, ovVol = 0, spVol = 0;
+
+            for (let i = startIdx; i <= endIdx; i++) {
+                const b = bars[i];
+                const vol = b.volume > 0 ? b.volume : (b.turnover > 0 && b.close > 0 ? b.turnover / b.close : 0);
+                if (vol <= 0) continue;
+                const mid = (b.open + b.close) * 0.5;
+                const isUp = b.close >= b.open;
+                const pts = [[mid, vol * 0.6], [b.high, vol * 0.2], [b.low, vol * 0.2]];
+                totalVol += vol;
+                for (let p = 0; p < 3; p++) {
+                    const pr = pts[p][0], wv = pts[p][1];
+                    if (pr > loOv && pr <= hiOv) ovVol += wv;
+                    if (pr >= loSp && pr < hiSp) spVol += wv;
+                    let bi = Math.floor((pr - pMin) / binStep);
+                    if (bi < 0) bi = 0;
+                    if (bi >= nBins) bi = nBins - 1;
+                    totBins[bi] += wv;
+                    if (isUp) upBins[bi] += wv; else dnBins[bi] += wv;
+                }
+            }
+
+            if (totalVol <= 0) return null;
+
+            let pocBin = 0, maxBinVol = -1;
+            for (let k = 0; k < nBins; k++) {
+                if (totBins[k] > maxBinVol) { maxBinVol = totBins[k]; pocBin = k; }
+            }
+            const pocPrice = pMin + (pocBin + 0.5) * binStep;
+            const pocDist = ((curClose - pocPrice) / pocPrice) * 100.0;
+            const ov15 = (ovVol / totalVol) * 100.0;
+            const sp15 = (spVol / totalVol) * 100.0;
+
+            return {
+                pMin, pMax, binStep, nBins,
+                upBins, dnBins, totBins, maxBinVol,
+                pocBin, pocPrice, pocDist, ov15, sp15
+            };
+        }
+
+        // =====================================================================
+        // ローリング資金フロー判定（100%起点非依存：5/10/20日モメンタム比較）
+        // =====================================================================
+        function getRollingFlowStatus(rf5, rf10, rf20) {
+            if (rf5 === null || rf10 === null || rf20 === null) {
+                return { group: 'pending', rank: 99, title: '蓄積中', icon: '🟡', color: 'yellow' };
+            }
+            const eps = 0.03; // 極小値ノイズガード
+            if (Math.abs(rf5) < eps && Math.abs(rf10) < eps && Math.abs(rf20) < eps) {
+                return { group: 'changing', rank: 4, title: '横ばい(僅少)', icon: '⚪', color: 'gray' };
+            }
+            const f5 = rf5 > 0, f10 = rf10 > 0, f20 = rf20 > 0;
+            if (f5 && f10 && f20) {
+                return rf5 >= rf20
+                    ? { group: 'positive', rank: 1, title: '加速流入', icon: '🟢', color: 'emerald' }
+                    : { group: 'positive', rank: 2, title: '緩慢流入', icon: '🟢', color: 'emerald' };
+            }
+            if (f5 && f10 && !f20) return { group: 'positive', rank: 3, title: '流入転換', icon: '🚀', color: 'emerald' };
+            if (f5 && !f10 && !f20) return { group: 'positive', rank: 4, title: '買戻し萌芽', icon: '🌱', color: 'emerald' };
+            if (f5 && !f10 && f20) return { group: 'positive', rank: 5, title: '押し目再浮上', icon: '🟢', color: 'emerald' };
+            if (!f5 && f10 && f20) return { group: 'changing', rank: 1, title: '押し目調整', icon: '🟡', color: 'yellow' };
+            if (!f5 && !f10 && f20) return { group: 'changing', rank: 2, title: '勢い失速', icon: '⚠️', color: 'yellow' };
+            if (!f5 && f10 && !f20) return { group: 'changing', rank: 3, title: '戻り売り', icon: '🔻', color: 'yellow' };
+            return rf5 <= rf20
+                ? { group: 'negative', rank: 1, title: '流出加速', icon: '🔴', color: 'red' }
+                : { group: 'negative', rank: 2, title: '緩慢流出', icon: '🔴', color: 'red' };
+        }
+
+        // =====================================================================
+        // コア解析エンジン（全指標＋VPVR＋新4段階アラート：GAS Ver.5完全同一）
+        // fullVpvr=false時は直近30営業日だけVPVRを計算して全59銘柄を爆速ロード
+        // =====================================================================
+        function analyzeTicker(rawObj, fullVpvr = false) {
+            const { meta, bars, isJP, unit, hasOHLC } = rawObj;
+            const n = bars.length;
+
+            const chg = new Float64Array(n);
+            const nf = new Float64Array(n);
+            const vol = new Float64Array(n);
+            const turn = new Float64Array(n);
+
+            for (let i = 0; i < n; i++) {
+                const c = bars[i].close;
+                const v = bars[i].volume > 0 ? bars[i].volume : (bars[i].turnover > 0 && c > 0 ? bars[i].turnover / c : 0);
+                vol[i] = v;
+                turn[i] = bars[i].turnover > 0 ? bars[i].turnover : c * v;
+                if (i > 0) {
+                    chg[i] = ((c - bars[i - 1].close) / bars[i - 1].close) * 100.0;
+                } else {
+                    chg[i] = Number.isFinite(bars[i].rawChg) ? bars[i].rawChg : 0;
+                }
+                const safeChg = Math.max(-35, Math.min(35, chg[i]));
+                nf[i] = turn[i] * (safeChg / 100.0);
+            }
+
+            // Moving Averages, Std20, ATR14, RSI14, Stoch(14,3), MFI14, Rolling Flow(5/10/20)
+            const ma5 = new Array(n).fill(null);
+            const ma20 = new Array(n).fill(null);
+            const ma25 = new Array(n).fill(null);
+            const ma75 = new Array(n).fill(null);
+            const ma200 = new Array(n).fill(null);
+            const bbUp = new Array(n).fill(null);
+            const bbLo = new Array(n).fill(null);
+            const bbZ = new Array(n).fill(null);
+            const atr14 = new Array(n).fill(null);
+            const atrPct = new Array(n).fill(null);
+            const zMa25 = new Array(n).fill(null);
+            const div25 = new Array(n).fill(null);
+            const div200 = new Array(n).fill(null);
+            const ma25Slope5 = new Array(n).fill(null);
+            const dd60 = new Array(n).fill(null);
+            const fromLo60 = new Array(n).fill(null);
+            const ret20 = new Array(n).fill(null);
+            const rsi14 = new Array(n).fill(null);
+            const stochK = new Array(n).fill(null);
+            const stochD = new Array(n).fill(null);
+            const mfi14 = new Array(n).fill(null);
+            const rf5 = new Array(n).fill(null);
+            const rf10 = new Array(n).fill(null);
+            const rf20 = new Array(n).fill(null);
+            const volRatio = new Array(n).fill(null);
+
+            const tr = new Float64Array(n);
+            const tp = new Float64Array(n);
+            const posMf = new Float64Array(n);
+            const negMf = new Float64Array(n);
+
+            let avgG = 0, avgL = 0;
+            let sumC5 = 0, sumC20 = 0, sumC25 = 0, sumC75 = 0, sumC200 = 0;
+            let sumV20 = 0, sumTR14 = 0, sumPosM14 = 0, sumNegM14 = 0;
+            let sumNf5 = 0, sumT5 = 0, sumNf10 = 0, sumT10 = 0, sumNf20 = 0, sumT20 = 0;
+
+            for (let i = 0; i < n; i++) {
+                const b = bars[i];
+                const c = b.close;
+                const prevC = i > 0 ? bars[i - 1].close : c;
+
+                tr[i] = Math.max(b.high - b.low, Math.abs(b.high - prevC), Math.abs(b.low - prevC));
+                tp[i] = (b.high + b.low + c) / 3.0;
+                if (i > 0) {
+                    const rmf = tp[i] * vol[i];
+                    if (tp[i] > tp[i - 1]) posMf[i] = rmf;
+                    else if (tp[i] < tp[i - 1]) negMf[i] = rmf;
+                }
+
+                // RSI14 (Wilder EMA)
+                const d = c - prevC;
+                const g = d > 0 ? d : 0;
+                const l = d < 0 ? -d : 0;
+                if (i === 0) { avgG = g; avgL = l; }
+                else { avgG = avgG * (13 / 14) + g * (1 / 14); avgL = avgL * (13 / 14) + l * (1 / 14); }
+                if (i >= 14) rsi14[i] = 100.0 - 100.0 / (1.0 + avgG / Math.max(avgL, 1e-9));
+
+                // Running sums
+                sumC5 += c; if (i >= 5) sumC5 -= bars[i - 5].close;
+                sumC20 += c; if (i >= 20) sumC20 -= bars[i - 20].close;
+                sumC25 += c; if (i >= 25) sumC25 -= bars[i - 25].close;
+                sumC75 += c; if (i >= 75) sumC75 -= bars[i - 75].close;
+                sumC200 += c; if (i >= 200) sumC200 -= bars[i - 200].close;
+
+                sumV20 += vol[i]; if (i >= 20) sumV20 -= vol[i - 20];
+                sumTR14 += tr[i]; if (i >= 14) sumTR14 -= tr[i - 14];
+                sumPosM14 += posMf[i]; if (i >= 14) sumPosM14 -= posMf[i - 14];
+                sumNegM14 += negMf[i]; if (i >= 14) sumNegM14 -= negMf[i - 14];
+
+                sumNf5 += nf[i]; sumT5 += turn[i]; if (i >= 5) { sumNf5 -= nf[i - 5]; sumT5 -= turn[i - 5]; }
+                sumNf10 += nf[i]; sumT10 += turn[i]; if (i >= 10) { sumNf10 -= nf[i - 10]; sumT10 -= turn[i - 10]; }
+                sumNf20 += nf[i]; sumT20 += turn[i]; if (i >= 20) { sumNf20 -= nf[i - 20]; sumT20 -= turn[i - 20]; }
+
+                if (i >= 4) ma5[i] = sumC5 / 5;
+                if (i >= 19) {
+                    ma20[i] = sumC20 / 20;
+                    let sq = 0;
+                    for (let j = i - 19; j <= i; j++) { const diff = bars[j].close - ma20[i]; sq += diff * diff; }
+                    const sd = Math.sqrt(sq / 19);
+                    bbUp[i] = ma20[i] + 2 * sd;
+                    bbLo[i] = ma20[i] - 2 * sd;
+                    bbZ[i] = sd > 1e-9 ? (c - ma20[i]) / sd : 0;
+                    volRatio[i] = (sumV20 / 20) > 0 ? vol[i] / (sumV20 / 20) : 1.0;
+                }
+                if (i >= 24) {
+                    ma25[i] = sumC25 / 25;
+                    div25[i] = ((c - ma25[i]) / ma25[i]) * 100.0;
+                    if (i >= 29 && ma25[i - 5]) ma25Slope5[i] = ((ma25[i] / ma25[i - 5]) - 1.0) * 100.0;
+                }
+                if (i >= 74) ma75[i] = sumC75 / 75;
+                if (i >= 199) {
+                    ma200[i] = sumC200 / 200;
+                    div200[i] = ((c - ma200[i]) / ma200[i]) * 100.0;
+                }
+                if (i >= 13) {
+                    atr14[i] = sumTR14 / 14;
+                    atrPct[i] = (atr14[i] / c) * 100.0;
+                    if (ma25[i] !== null && atr14[i] > 1e-9) zMa25[i] = (c - ma25[i]) / atr14[i];
+                    mfi14[i] = 100.0 - 100.0 / (1.0 + sumPosM14 / Math.max(sumNegM14, 1e-9));
+
+                    let lo14 = Infinity, hi14 = -Infinity;
+                    for (let j = i - 13; j <= i; j++) {
+                        if (bars[j].low < lo14) lo14 = bars[j].low;
+                        if (bars[j].high > hi14) hi14 = bars[j].high;
+                    }
+                    stochK[i] = hi14 > lo14 ? ((c - lo14) / (hi14 - lo14)) * 100.0 : 50.0;
+                    if (i >= 15) stochD[i] = (stochK[i] + stochK[i - 1] + stochK[i - 2]) / 3.0;
+                }
+                if (i >= 5 && sumT5 > 0) rf5[i] = (sumNf5 / sumT5) * 100.0;
+                if (i >= 10 && sumT10 > 0) rf10[i] = (sumNf10 / sumT10) * 100.0;
+                if (i >= 20 && sumT20 > 0) rf20[i] = (sumNf20 / sumT20) * 100.0;
+                if (i >= 20) ret20[i] = ((c / bars[i - 20].close) - 1.0) * 100.0;
+
+                if (i >= 59) {
+                    let hi60 = -Infinity, lo60 = Infinity;
+                    for (let j = i - 59; j <= i; j++) {
+                        if (bars[j].high > hi60) hi60 = bars[j].high;
+                        if (bars[j].low < lo60) lo60 = bars[j].low;
+                    }
+                    dd60[i] = ((c - hi60) / hi60) * 100.0;
+                    fromLo60[i] = ((c - lo60) / lo60) * 100.0;
+                }
+            }
+
+            // VPVR計算範囲（fullVpvr=false時は最新日＋クールダウン用に直近30日のみ高速計算）
+            const vpStart = fullVpvr ? (VPVR_WIN - 1) : Math.max(VPVR_WIN - 1, n - 30);
+            const vpOv15 = new Array(n).fill(null);
+            const vpSp15 = new Array(n).fill(null);
+            const vpPocPrice = new Array(n).fill(null);
+            const vpPocDist = new Array(n).fill(null);
+            let latestVpvr120 = null;
+
+            for (let i = vpStart; i < n; i++) {
+                const vp = calcVpvrWindow(bars, i - VPVR_WIN + 1, i, VPVR_BINS);
+                if (vp) {
+                    vpOv15[i] = vp.ov15;
+                    vpSp15[i] = vp.sp15;
+                    vpPocPrice[i] = vp.pocPrice;
+                    vpPocDist[i] = vp.pocDist;
+                    if (i === n - 1) latestVpvr120 = vp;
+                }
+            }
+
+            // 新・4段階アラート判定（10営業日クールダウン付き）
+            const records = new Array(n);
+            let lastProbeIdx = -99, lastCoreIdx = -99, lastHalfIdx = -99, lastFullIdx = -99;
+
+            for (let i = 0; i < n; i++) {
+                const b = bars[i];
+                const prev = i >= 1 ? bars[i - 1] : null;
+                const prev2 = i >= 2 ? bars[i - 2] : null;
+
+                const isBull = hasOHLC ? (b.close >= b.open) : (chg[i] >= 0);
+                const isBear = !isBull;
+                const dayRng = b.high - b.low;
+                const closePos = dayRng > 1e-9 ? (b.close - b.low) / dayRng : (isBull ? 0.7 : 0.3);
+                const upperWick = dayRng > 1e-9 ? (b.high - Math.max(b.open, b.close)) / dayRng : 0;
+                const bodyAtr = (atr14[i] && atr14[i] > 1e-9) ? (b.close - b.open) / atr14[i] : 0;
+
+                // ローソク足警戒パターン
+                const candleWarns = [];
+                if (hasOHLC && prev && prev2) {
+                    const prevBull = prev.close > prev.open;
+                    if (prevBull && isBear && b.open >= prev.close && b.close <= prev.open) candleWarns.push('つつみ線');
+                    else if (prevBull && isBear && b.open > prev.close && b.close < (prev.open + prev.close) * 0.5) candleWarns.push('かぶせ線');
+                    if (upperWick >= 0.5 && (b.high - Math.max(b.open, b.close)) / b.close >= 0.015) candleWarns.push('長い上ヒゲ');
+                    if (isBear && bodyAtr <= -1.3) candleWarns.push('大陰線');
+                    if (prev.high >= prev2.high && prev.high >= b.high && isBear && b.close < prev.low) candleWarns.push('3本足逆V字');
+                } else if (chg[i] <= -5.0) {
+                    candleWarns.push('急落(-5%超)');
+                }
+                const bearCandle = candleWarns.length > 0;
+
+                const crossUpMa5 = (i >= 1 && ma5[i] !== null && ma5[i - 1] !== null && prev.close < ma5[i - 1] && b.close > ma5[i]);
+                const crossDnMa5 = (i >= 1 && ma5[i] !== null && ma5[i - 1] !== null && prev.close >= ma5[i - 1] && b.close < ma5[i]);
+                const pocBreak = (i >= 1 && vpPocPrice[i] !== null && vpPocPrice[i - 1] !== null && prev.close <= vpPocPrice[i - 1] && b.close > vpPocPrice[i]);
+
+                // Rolling min/max helpers
+                let minRsi5 = 999, maxBbz5 = -999, minZ25_10 = 999;
+                for (let j = Math.max(0, i - 4); j <= i; j++) {
+                    if (rsi14[j] !== null && rsi14[j] < minRsi5) minRsi5 = rsi14[j];
+                    if (bbZ[j] !== null && bbZ[j] > maxBbz5) maxBbz5 = bbZ[j];
+                }
+                for (let j = Math.max(0, i - 9); j <= i; j++) {
+                    if (zMa25[j] !== null && zMa25[j] < minZ25_10) minZ25_10 = zMa25[j];
+                }
+
+                const ov15 = vpOv15[i];
+                const pocD = vpPocDist[i];
+                const d200 = div200[i];
+                const vr = volRatio[i] ?? 1.0;
+
+                const stageAlerts = [];
+                let stagePriority = 99;
+                let plotMarker = null;
+                let memo = '';
+
+                const ready = (i >= 60 && zMa25[i] !== null && zMa25[i - 1] !== null && rsi14[i] !== null && ov15 !== null);
+                if (ready) {
+                    // --- 1. ⚓ 打診買い（200日線崩壊除外強化版） ---
+                    // ※上場間もなく200日線未計算の銘柄は div200 フィルターのみ免除
+                    const ok200Probe = (d200 === null || d200 > -15.0);
+                    const condProbeMa5 = (minRsi5 < 30.0 && crossUpMa5 && isBull && ok200Probe);
+                    const condProbeVol = (rsi14[i] < 30.0 && zMa25[i] < -1.8 && isBull && closePos >= 0.55 && chg[i] >= 1.0 && vr >= 1.2 && ok200Probe);
+                    const rawProbe = (condProbeMa5 || condProbeVol) && (ov15 < 50.0);
+
+                    // --- 2. 👑 本気買い（柱A:底打ち出来高転換 / 柱B:VPVR POC上抜けブレイク） ---
+                    const condCoreTurn = (minZ25_10 < -1.5 && crossUpMa5 && vr >= 1.5 && isBull && chg[i] >= 2.0 && ov15 < 35.0);
+                    const ok200Core = (d200 === null || d200 > 0.0);
+                    const condCorePoc = (pocBreak && vr >= 1.3 && isBull && chg[i] >= 0.8 && ok200Core && zMa25[i] < 2.5 && ov15 < 25.0);
+                    const rawCore = condCoreTurn || condCorePoc;
+
+                    // --- 3. 🟠 半分売り（天井付近・先行利確） ---
+                    const condHalfMa5 = ((pocD >= 20.0 || maxBbz5 >= 2.2) && fromLo60[i] >= 25.0 && crossDnMa5 && isBear);
+                    const condHalfClimax = ((div25[i] >= 15.0 || (ret20[i] !== null && ret20[i] >= 25.0) || (mfi14[i] >= 75.0 && rsi14[i] >= 68.0)) && fromLo60[i] >= 20.0 && bearCandle && vr >= 1.3);
+                    const rawHalf = condHalfMa5 || condHalfClimax;
+
+                    // --- 4. 🚨 全売り（ATR正規化25日線割れ / 大陰線25日線割れ） ---
+                    const condFullAtr = (zMa25[i - 1] > -1.0 && zMa25[i] <= -1.0);
+                    const condFullBigBear = (div25[i - 1] >= 0 && div25[i] < 0 && bodyAtr <= -1.4);
+                    const rawFull = condFullAtr || condFullBigBear;
+
+                    if (rawFull && (i - lastFullIdx >= 5)) {
+                        const rsn = condFullBigBear ? '大陰線で25日線割れ' : 'ATR防衛線(-1.0ATR)割れ';
+                        stageAlerts.push(`🚨【全売り】${rsn}`);
+                        memo = `ボラティリティ正規化トレンド崩壊(${rsn})。保有中なら残り玉全決済・新規見送り。`;
+                        stagePriority = Math.min(stagePriority, 1);
+                        plotMarker = { kind: 'full_sell', color: '#ef4444', border: '#ef4444', style: 'crossRot', radius: 8 };
+                        lastFullIdx = i;
+                    }
+                    if (rawHalf && (i - lastHalfIdx >= 8)) {
+                        const rsn = condHalfClimax ? '過熱圏クライマックス警戒足' : 'POC/BB過熱からの5日線割れ';
+                        stageAlerts.push(`🟠【半分売り】${rsn}`);
+                        memo = memo || `高値圏の勢い失速(${rsn})。含み益+6%以上なら半分利確し残り玉は建値ストップへ。`;
+                        stagePriority = Math.min(stagePriority, 2);
+                        if (!plotMarker) plotMarker = { kind: 'half_sell', color: '#f97316', border: '#ffffff', style: 'rectRot', radius: 7 };
+                        lastHalfIdx = i;
+                    }
+                    if (rawCore && (i - lastCoreIdx >= 10)) {
+                        const rsn = (condCoreTurn && condCorePoc) ? '底打ち出来高転換＋POC上抜け' : (condCorePoc ? 'VPVR POC上抜けブレイク' : '底打ち出来高転換');
+                        stageAlerts.push(`👑【本気買い】${rsn}`);
+                        memo = `主力1.0玉エントリー候補(${rsn}・上値しこり${round1(ov15)}%)。初期損切りは買値-2.5ATR(-7〜-12%)。`;
+                        stagePriority = Math.min(stagePriority, 3);
+                        plotMarker = { kind: 'core_buy', color: '#facc15', border: '#ffffff', style: 'star', radius: 10 };
+                        lastCoreIdx = i;
+                    } else if (rawProbe && (i - lastProbeIdx >= 10) && (i - lastCoreIdx >= 5)) {
+                        const rsn = condProbeMa5 ? 'RSI<30＋5日線陽線奪還' : 'RSI<30＋出来高反発陽線';
+                        stageAlerts.push(`⚓【打診買い】${rsn}`);
+                        memo = `大底反発の0.5玉打診エントリー(${rsn}・200日崩壊除外済)。本気買い昇格または25日線回復(+8%)で半分利確狙い。`;
+                        stagePriority = Math.min(stagePriority, 4);
+                        if (!plotMarker) plotMarker = { kind: 'probe_buy', color: '#6366f1', border: '#ffffff', style: 'circle', radius: 7 };
+                        lastProbeIdx = i;
+                    }
+                }
+
+                const rfStatus = getRollingFlowStatus(rf5[i], rf10[i], rf20[i]);
+                const atrStopPrice = (ma25[i] !== null && atr14[i] !== null) ? round1(ma25[i] - atr14[i]) : null;
+
+                if (!memo) {
+                    if (ov15 !== null && ov15 >= 40) memo = `上値しこり厚(${round1(ov15)}%)。戻り売り圧力に注意。`;
+                    else if (div25[i] !== null && div25[i] >= 15) memo = `25日乖離+${round1(div25[i])}%の過熱圏。新規追いかけ注意。`;
+                    else memo = '明確な4段階シグナル待ち。';
+                }
+
+                records[i] = {
+                    date: b.date, open: b.open, high: b.high, low: b.low, close: b.close,
+                    volume: vol[i], chg: round2(chg[i]),
+                    ma5: ma5[i] !== null ? round2(ma5[i]) : null,
+                    ma25: ma25[i] !== null ? round2(ma25[i]) : null,
+                    ma75: ma75[i] !== null ? round2(ma75[i]) : null,
+                    ma200: ma200[i] !== null ? round2(ma200[i]) : null,
+                    bbUp: bbUp[i] !== null ? round2(bbUp[i]) : null,
+                    bbLo: bbLo[i] !== null ? round2(bbLo[i]) : null,
+                    atr14: atr14[i] !== null ? round2(atr14[i]) : null,
+                    atrPct: atrPct[i] !== null ? round1(atrPct[i]) : null,
+                    atrStopPrice,
+                    div25: div25[i] !== null ? round1(div25[i]) : null,
+                    div200: d200 !== null ? round1(d200) : null,
+                    zMa25: zMa25[i] !== null ? round2(zMa25[i]) : null,
+                    ma25Slope5: ma25Slope5[i] !== null ? round2(ma25Slope5[i]) : null,
+                    dd60: dd60[i] !== null ? round1(dd60[i]) : null,
+                    fromLo60: fromLo60[i] !== null ? round1(fromLo60[i]) : null,
+                    rsi14: rsi14[i] !== null ? round1(rsi14[i]) : null,
+                    stochK: stochK[i] !== null ? round1(stochK[i]) : null,
+                    stochD: stochD[i] !== null ? round1(stochD[i]) : null,
+                    mfi14: mfi14[i] !== null ? round1(mfi14[i]) : null,
+                    rf5: rf5[i] !== null ? round2(rf5[i]) : null,
+                    rf10: rf10[i] !== null ? round2(rf10[i]) : null,
+                    rf20: rf20[i] !== null ? round2(rf20[i]) : null,
+                    volRatio: volRatio[i] !== null ? round2(volRatio[i]) : null,
+                    vpOv15: ov15 !== null ? round1(ov15) : null,
+                    vpSp15: vpSp15[i] !== null ? round1(vpSp15[i]) : null,
+                    vpPocPrice: vpPocPrice[i] !== null ? round2(vpPocPrice[i]) : null,
+                    vpPocDist: pocD !== null ? round1(pocD) : null,
+                    candleWarns,
+                    rfStatus,
+                    stageAlerts,
+                    stagePriority,
+                    plotMarker,
+                    memo
+                };
+            }
+
+            return { meta, isJP, unit, hasOHLC, fullVpvr, latestVpvr120, records };
+        }
+
+        function getFullAnalyzed(code) {
+            const cached = analyzedCache.get(code);
+            if (cached && cached.fullVpvr) return cached;
+            const rawObj = rawGroupedMap.get(code);
+            if (!rawObj) return null;
+            const full = analyzeTicker(rawObj, true);
+            analyzedCache.set(code, full);
+            return full;
+        }
+
+        // =====================================================================
+        // TradingView風 VPVR（価格帯別出来高＋POC水平ライン）Chart.jsプラグイン
+        // =====================================================================
+        const vpvrPlugin = {
+            id: 'vpvrPlugin',
+            beforeDatasetsDraw(chart) {
+                if (vpvrMode === 'OFF' || !currentVpvrProfile) return;
+                const vp = currentVpvrProfile;
+                const { ctx, chartArea, scales } = chart;
+                const yScale = scales.yPrice;
+                if (!chartArea || !yScale || vp.maxBinVol <= 0) return;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
+                ctx.clip();
+
+                const maxBarW = (chartArea.right - chartArea.left) * 0.24; // 右端から最大24%幅
+
+                for (let k = 0; k < vp.nBins; k++) {
+                    const tot = vp.totBins[k];
+                    if (tot <= 0) continue;
+                    const pLow = vp.pMin + k * vp.binStep;
+                    const pHigh = pLow + vp.binStep;
+                    const yTop = yScale.getPixelForValue(pHigh);
+                    const yBot = yScale.getPixelForValue(pLow);
+                    const h = Math.max(1.5, Math.abs(yBot - yTop) - 1);
+                    const y = Math.min(yTop, yBot) + 0.5;
+
+                    const totalW = (tot / vp.maxBinVol) * maxBarW;
+                    const upW = totalW * (vp.upBins[k] / tot);
+                    const dnW = totalW - upW;
+
+                    const isPoc = (k === vp.pocBin);
+                    // 右端から左方向へ：陰線(赤)を外側、陽線(緑)を右端側に描画
+                    ctx.fillStyle = isPoc ? 'rgba(250, 204, 21, 0.36)' : 'rgba(16, 185, 129, 0.24)';
+                    ctx.fillRect(chartArea.right - upW, y, upW, h);
+
+                    ctx.fillStyle = isPoc ? 'rgba(245, 158, 11, 0.36)' : 'rgba(244, 63, 94, 0.22)';
+                    ctx.fillRect(chartArea.right - totalW, y, dnW, h);
+                }
+
+                // POC（最大出来高価格帯）金色破線水平ライン
+                const pocY = yScale.getPixelForValue(vp.pocPrice);
+                if (pocY >= chartArea.top && pocY <= chartArea.bottom) {
+                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([6, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(chartArea.left, pocY);
+                    ctx.lineTo(chartArea.right, pocY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    const lbl = `POC ${round1(vp.pocPrice)}`;
+                    ctx.font = 'bold 10px monospace';
+                    const tw = ctx.measureText(lbl).width + 8;
+                    ctx.fillStyle = 'rgba(120, 53, 15, 0.9)';
+                    ctx.fillRect(chartArea.right - tw - 4, pocY - 15, tw, 14);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(lbl, chartArea.right - tw, pocY - 5);
+                }
+                ctx.restore();
+            }
+        };
+
+        // 基準水平線プラグイン（サブチャート用）
+        const hLinesPlugin = {
+            id: 'hLinesPlugin',
+            beforeDatasetsDraw(chart, args, opts) {
+                if (!opts || !opts.lines) return;
+                const { ctx, chartArea, scales } = chart;
+                const yScale = scales.y;
+                if (!chartArea || !yScale) return;
+                ctx.save();
+                opts.lines.forEach(line => {
+                    const y = yScale.getPixelForValue(line.value);
+                    if (y < chartArea.top || y > chartArea.bottom) return;
+                    ctx.strokeStyle = line.color || 'rgba(156,163,175,0.4)';
+                    ctx.lineWidth = line.width || 1;
+                    ctx.setLineDash(line.dash || [4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(chartArea.left, y);
+                    ctx.lineTo(chartArea.right, y);
+                    ctx.stroke();
+                });
+                ctx.restore();
+            }
+        };
+
+        // =====================================================================
+        // デモデータ生成（約3.5年・OHLCV付き）
+        // =====================================================================
+        function generateDemoData() {
+            const stocks = [
+                { code: "6479", name: "ミネベアミツミ(デモ)", sector: "電気機器", base: 2800 },
+                { code: "6506", name: "安川電機(デモ)", sector: "電気機器", base: 3600 },
+                { code: "4901", name: "富士フイルム(デモ)", sector: "精密機器", base: 3300 },
+                { code: "7974", name: "任天堂(デモ)", sector: "その他製品", base: 8200 },
+                { code: "1321", name: "日経平均ETF(デモ)", sector: "日本市場", base: 560 },
+                { code: "NVDA", name: "エヌビディア(デモ)", sector: "米国株(半導体)", base: 110 }
+            ];
+            const data = [];
+            const today = new Date();
+            stocks.forEach((st, sIdx) => {
+                let price = st.base;
+                for (let i = 1150; i >= 0; i--) {
+                    const d = new Date(today);
+                    d.setDate(d.getDate() - i);
+                    if (d.getDay() === 0 || d.getDay() === 6) continue;
+                    const dateStr = d.toISOString().split('T')[0];
+                    const wave = Math.sin((1150 - i + sIdx * 35) / 28) * 0.008 + Math.sin((1150 - i) / 9) * 0.006;
+                    const chg = wave + (Math.random() - 0.492) * 0.036;
+                    const open = price * (1 + (Math.random() - 0.5) * 0.01);
+                    const close = Math.max(price * (1 + chg), st.base * 0.35);
+                    const high = Math.max(open, close) * (1 + Math.random() * 0.022);
+                    const low = Math.min(open, close) * (1 - Math.random() * 0.022);
+                    const baseVol = st.code === 'NVDA' ? 35000000 : 4000000;
+                    const volBoost = Math.abs(chg) > 0.028 ? 2.1 : (0.65 + Math.random() * 0.75);
+                    const volume = Math.round(baseVol * volBoost);
+                    price = close;
+                    data.push({
+                        "日付": dateStr, "銘柄コード": st.code, "銘柄名": st.name, "業種": st.sector,
+                        "始値": round2(open), "高値": round2(high), "安値": round2(low), "終値": round2(close),
+                        "出来高": volume, "前日比(%)": round2(chg * 100), "売買代金": Math.round(close * volume)
+                    });
+                }
+            });
+            return data;
+        }
+
+        // =====================================================================
+        // CSVデータ読み込み＆高速初期インデックス化
+        // =====================================================================
+        function processData(rows) {
+            const t0 = performance.now();
+            rawGroupedMap = new Map();
+            analyzedCache = new Map();
+            latestSummaryMap = new Map();
+
+            const tempGroup = new Map();
+            const dateSet = new Set();
+
+            for (let i = 0; i < rows.length; i++) {
+                const r = rows[i];
+                if (!r || !r['日付'] || !r['銘柄コード'] || r['終値'] === undefined || r['終値'] === '') continue;
+                const code = String(r['銘柄コード']).trim();
+                const dt = String(r['日付']).trim();
+                const close = parseFloat(r['終値']);
+                if (!Number.isFinite(close) || close <= 0) continue;
+
+                dateSet.add(dt);
+                if (!tempGroup.has(code)) {
+                    tempGroup.set(code, {
+                        name: String(r['銘柄名'] || code).trim(),
+                        sector: String(r['業種'] || 'その他').trim(),
+                        byDate: new Map()
+                    });
+                }
+                const hasO = r['始値'] !== undefined && r['始値'] !== '' && Number.isFinite(parseFloat(r['始値']));
+                const hasH = r['高値'] !== undefined && r['高値'] !== '' && Number.isFinite(parseFloat(r['高値']));
+                const hasL = r['安値'] !== undefined && r['安値'] !== '' && Number.isFinite(parseFloat(r['安値']));
+                const volVal = (r['出来高'] !== undefined && r['出来高'] !== '') ? parseFloat(r['出来高']) : 0;
+                const turnVal = (r['売買代金'] !== undefined && r['売買代金'] !== '') ? parseFloat(r['売買代金']) : 0;
+
+                tempGroup.get(code).byDate.set(dt, {
+                    date: dt,
+                    open: hasO ? parseFloat(r['始値']) : close,
+                    high: hasH ? parseFloat(r['高値']) : close,
+                    low: hasL ? parseFloat(r['安値']) : close,
+                    close,
+                    hasOHLC: (hasO && hasH && hasL),
+                    volume: Number.isFinite(volVal) && volVal > 0 ? volVal : (turnVal > 0 ? turnVal / close : 0),
+                    turnover: Number.isFinite(turnVal) && turnVal > 0 ? turnVal : (volVal > 0 ? volVal * close : 0),
+                    rawChg: parseFloat(r['前日比(%)'])
+                });
+            }
+
+            let anyOHLC = false;
+            let totalRowsClean = 0;
+
+            tempGroup.forEach((val, code) => {
+                const sorted = Array.from(val.byDate.values()).sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
+                const clean = cleanAnomalyRows(sorted);
+                if (clean.length < 25) return;
+                const hasOHLC = clean.some(b => b.hasOHLC);
+                if (hasOHLC) anyOHLC = true;
+                totalRowsClean += clean.length;
+
+                const isJP = isJapaneseTicker(code, val.sector);
+                const rawObj = {
+                    meta: { code, name: val.name, sector: val.sector },
+                    bars: clean, isJP, unit: isJP ? '円' : '$', hasOHLC
+                };
+                rawGroupedMap.set(code, rawObj);
+
+                // 初回は最新30日のみVPVR計算（超高速起動）
+                const fastAnalyzed = analyzeTicker(rawObj, false);
+                analyzedCache.set(code, fastAnalyzed);
+                latestSummaryMap.set(code, fastAnalyzed);
+            });
+
+            const badge = document.getElementById('dataModeBadge');
+            badge.classList.remove('hidden', 'bg-emerald-900', 'text-emerald-300', 'border-emerald-600', 'bg-yellow-900', 'text-yellow-300', 'border-yellow-600');
+            if (anyOHLC) {
+                badge.classList.add('bg-emerald-900', 'text-emerald-300', 'border-emerald-600');
+                badge.textContent = `✓ OHLCVフルモード (${rawGroupedMap.size}銘柄 / ${totalRowsClean.toLocaleString()}行)`;
+            } else {
+                badge.classList.add('bg-yellow-900', 'text-yellow-300', 'border-yellow-600');
+                badge.textContent = `終値互換モード (${rawGroupedMap.size}銘柄)`;
+            }
+
+            const sec = ((performance.now() - t0) / 1000).toFixed(2);
+            document.getElementById('loadStatusText').textContent = `読み込み完了: ${rawGroupedMap.size}銘柄・計${totalRowsClean.toLocaleString()}行（処理時間 ${sec}秒）`;
+
+            allDatesDesc = Array.from(dateSet).sort((a, b) => a < b ? 1 : -1);
+            const picker = document.getElementById('matrixDatePicker');
+            picker.innerHTML = '';
+            // マトリクス選択肢は直近750営業日までに制限してUIを軽く維持
+            allDatesDesc.slice(0, 750).forEach(dt => {
+                const opt = document.createElement('option');
+                opt.value = dt; opt.textContent = dt;
+                picker.appendChild(opt);
+            });
+
+            matrixSelectedDates = [];
+            if (allDatesDesc.length >= 60) {
+                matrixSelectedDates = [...new Set([
+                    allDatesDesc[0],
+                    allDatesDesc[Math.min(5, allDatesDesc.length - 1)],
+                    allDatesDesc[Math.min(20, allDatesDesc.length - 1)],
+                    allDatesDesc[Math.min(60, allDatesDesc.length - 1)]
+                ])];
+            } else if (allDatesDesc.length > 0) {
+                matrixSelectedDates = [allDatesDesc[0]];
+            }
+
+            updateStockDropdown();
+            updateDashboards();
+        }
+
+        function updateStockDropdown() {
+            const stockSelect = document.getElementById('stockSelect');
+            if (latestSummaryMap.size === 0) return;
+            const currentVal = stockSelect.value;
+            stockSelect.innerHTML = '';
+
+            const filtered = [];
+            latestSummaryMap.forEach((item, code) => {
+                const cat = getAssetCategory(item.meta);
+                if (selectedCategory === 'ALL' || selectedCategory === cat) {
+                    const last = item.records[item.records.length - 1];
+                    const icon = last.stagePriority === 1 ? ' 🚨' : last.stagePriority === 2 ? ' 🟠' : last.stagePriority === 3 ? ' 👑' : last.stagePriority === 4 ? ' ⚓' : '';
+                    filtered.push({ code, label: `${code} ${item.meta.name}${icon}` });
+                }
+            });
+
+            if (filtered.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = ''; opt.textContent = '該当銘柄なし';
+                stockSelect.appendChild(opt);
+            } else {
+                filtered.forEach(st => {
+                    const opt = document.createElement('option');
+                    opt.value = st.code; opt.textContent = st.label;
+                    stockSelect.appendChild(opt);
+                });
+                stockSelect.value = filtered.some(s => s.code === currentVal) ? currentVal : filtered[0].code;
+            }
+        }
+
+        function updateDashboards() {
+            if (latestSummaryMap.size === 0) return;
+            renderLatestAlerts();
+            updateGroupingTable();
+            updateSectorChart();
+            renderMatrixTable();
+            const code = document.getElementById('stockSelect').value;
+            if (code) drawAllChartsForStock(code);
+        }
+
+        function changeStock(code) {
+            const stockSelect = document.getElementById('stockSelect');
+            const item = latestSummaryMap.get(code);
+            if (item) {
+                const targetCat = getAssetCategory(item.meta);
+                if (selectedCategory !== 'ALL' && selectedCategory !== targetCat) {
+                    selectedCategory = 'ALL';
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.className = b.getAttribute('data-cat') === 'ALL'
+                            ? 'cat-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition'
+                            : 'cat-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition';
+                    });
+                    updateStockDropdown();
+                }
+            }
+            stockSelect.value = code;
+            drawAllChartsForStock(code);
+            document.getElementById('summaryCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // =====================================================================
+        // 0. 最新日 新4段階アラート一覧
+        // =====================================================================
+        function renderLatestAlerts() {
+            const section = document.getElementById('latestAlertSection');
+            const grid = document.getElementById('latestAlertGrid');
+            const badge = document.getElementById('latestAlertCountBadge');
+
+            const items = [];
+            latestSummaryMap.forEach((item, code) => {
+                const cat = getAssetCategory(item.meta);
+                if (selectedCategory !== 'ALL' && selectedCategory !== cat) return;
+                const last = item.records[item.records.length - 1];
+                if (!last || last.stageAlerts.length === 0) return;
+                if (selectedAlertFilter === 'BUY' && !(last.stagePriority === 3 || last.stagePriority === 4)) return;
+                if (selectedAlertFilter === 'SELL' && !(last.stagePriority === 1 || last.stagePriority === 2)) return;
+                items.push({ code, item, last });
+            });
+
+            items.sort((a, b) => {
+                if (a.last.stagePriority !== b.last.stagePriority) return a.last.stagePriority - b.last.stagePriority;
+                return (a.last.vpOv15 ?? 99) - (b.last.vpOv15 ?? 99);
+            });
+
+            section.classList.remove('hidden');
+            badge.textContent = `${items.length}件`;
+
+            if (items.length === 0) {
+                grid.innerHTML = `<p class="text-xs text-gray-500 col-span-full py-2 text-center">最新日に該当する新4段階アラートはありません。</p>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(x => {
+                const p = x.last.stagePriority;
+                const borderCol = p === 1 ? 'border-red-500/80 bg-red-950/40'
+                    : p === 2 ? 'border-orange-500/80 bg-orange-950/40'
+                    : p === 3 ? 'border-yellow-400/80 bg-yellow-950/30'
+                    : 'border-indigo-400/80 bg-indigo-950/40';
+                const titleCol = p === 1 ? 'text-red-300' : p === 2 ? 'text-orange-300' : p === 3 ? 'text-yellow-300' : 'text-indigo-300';
+                return `
+                    <div onclick="changeStock('${x.code}')" class="p-2.5 rounded-lg border ${borderCol} hover:brightness-125 cursor-pointer transition space-y-1">
+                        <div class="text-[11px] font-bold ${titleCol} truncate">${x.last.stageAlerts.join(' / ')}</div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-gray-100 truncate">${x.code} ${x.item.meta.name}</span>
+                            <span class="font-mono text-yellow-300 ml-2">${x.last.close.toLocaleString()}${x.item.unit}</span>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-gray-400 font-mono">
+                            <span>RSI14: <strong>${x.last.rsi14 ?? '-'}</strong> / z25: <strong>${x.last.zMa25 !== null ? fmtSign(x.last.zMa25) : '-'}</strong></span>
+                            <span>上値しこり: <strong class="${(x.last.vpOv15 ?? 0) < 25 ? 'text-emerald-300' : 'text-orange-300'}">${x.last.vpOv15 ?? '-'}%</strong></span>
+                        </div>
+                        <div class="text-[10px] text-gray-400 truncate">POC: ${x.last.vpPocPrice ?? '-'}${x.item.unit} (${x.last.vpPocDist !== null ? fmtSign(x.last.vpPocDist) + '%' : '-'}) ｜ ATR防衛: ${x.last.atrStopPrice ?? '-'}${x.item.unit}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // 1. 選択銘柄の診断カード ＋ メインチャート(VPVR付) ＋ サブチャート群
+        // =====================================================================
+        function renderSummaryCard(analyzed) {
+            const card = document.getElementById('summaryCard');
+            const last = analyzed.records[analyzed.records.length - 1];
+            if (!last) { card.classList.add('hidden'); return; }
+            card.classList.remove('hidden');
+
+            const ovCol = (last.vpOv15 ?? 50) < 15 ? 'text-emerald-400' : (last.vpOv15 ?? 50) < 35 ? 'text-sky-300' : 'text-orange-400';
+            const sigBadges = last.stageAlerts.length > 0
+                ? last.stageAlerts.map(s => `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-900/90 border border-amber-500 text-amber-200 font-bold text-[10px]">${s}</span>`).join(' ')
+                : `<span class="text-gray-500 text-[10px]">最新日の4段階アラートなし</span>`;
+
+            card.innerHTML = `
+                <div class="bg-gray-800/80 p-2.5 rounded border border-gray-700 space-y-1">
+                    <div class="text-[10px] text-gray-400">最新確定終値 (${last.date})</div>
+                    <div class="text-base font-bold font-mono text-yellow-300">
+                        ${last.close.toLocaleString()}${analyzed.unit}
+                        <span class="text-xs ml-1 ${last.chg >= 0 ? 'text-emerald-400' : 'text-red-400'}">(${fmtSign(last.chg)}%)</span>
+                    </div>
+                    <div class="text-[10.5px] font-mono text-gray-300">
+                        25日乖離: <strong class="${(last.div25 ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400'}">${last.div25 !== null ? fmtSign(last.div25) + '%' : '-'}</strong>
+                        (${last.zMa25 !== null ? fmtSign(last.zMa25) + 'ATR' : '-'})
+                        / 200日: <strong>${last.div200 !== null ? fmtSign(last.div200) + '%' : '-'}</strong>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800/80 p-2.5 rounded border border-gray-700 space-y-1">
+                    <div class="text-[10px] text-gray-400">🧱 120日VPVR（価格帯別出来高）</div>
+                    <div class="text-xs font-mono">
+                        POC(最大帯): <strong class="text-amber-300">${last.vpPocPrice ?? '-'}${analyzed.unit}</strong>
+                        <span class="text-[10px] text-gray-400">(${last.vpPocDist !== null ? fmtSign(last.vpPocDist) + '%' : '-'})</span>
+                    </div>
+                    <div class="text-[11px] font-mono">
+                        上値しこり(+1~15%): <strong class="${ovCol}">${last.vpOv15 ?? '-'}%</strong>
+                    </div>
+                    <div class="text-[10.5px] font-mono text-gray-400">下値支持(-1~15%): ${last.vpSp15 ?? '-'}%</div>
+                </div>
+
+                <div class="bg-gray-800/80 p-2.5 rounded border border-gray-700 space-y-1 font-mono">
+                    <div class="text-[10px] text-gray-400 font-sans">🌊 資金フロー比 &amp; オシレーター</div>
+                    <div class="text-xs font-sans font-bold text-purple-300">${last.rfStatus.icon} ${last.rfStatus.title}</div>
+                    <div class="text-[10.5px] text-gray-300">5/10/20日比: ${last.rf5 ?? '-'}% / ${last.rf10 ?? '-'}% / ${last.rf20 ?? '-'}%</div>
+                    <div class="text-[10.5px] text-cyan-300">RSI14: ${last.rsi14 ?? '-'} ｜ MFI14: ${last.mfi14 ?? '-'} ｜ 出来高: ${last.volRatio ?? '-'}x</div>
+                </div>
+
+                <div class="bg-gray-800/80 p-2.5 rounded border border-gray-700 space-y-1">
+                    <div class="text-[10px] text-gray-400">🎯 4段階判定 &amp; ATR防衛ライン</div>
+                    <div class="flex flex-wrap gap-1">${sigBadges}</div>
+                    <div class="text-[10.5px] font-mono text-red-400">ATR防衛(-1ATR): ${last.atrStopPrice ?? '-'}${analyzed.unit} (ATR:${last.atrPct ?? '-'}%)</div>
+                    <div class="text-[10px] text-gray-400 leading-snug">${last.memo}</div>
+                </div>
+            `;
+        }
+
+        function drawAllChartsForStock(code) {
+            const analyzed = getFullAnalyzed(code);
+            if (!analyzed || analyzed.records.length === 0) return;
+
+            renderSummaryCard(analyzed);
+
+            const recs = analyzed.records;
+            const rawBars = rawGroupedMap.get(code).bars;
+            const len = recs.length;
+            const sliceStart = Math.max(0, len - selectedChartDays);
+            const disp = recs.slice(sliceStart);
+
+            // VPVRプロファイル算出（120日固定 or 表示期間連動）
+            if (vpvrMode === 'OFF') {
+                currentVpvrProfile = null;
+            } else if (vpvrMode === '120') {
+                currentVpvrProfile = calcVpvrWindow(rawBars, Math.max(0, len - VPVR_WIN), len - 1, VPVR_BINS);
+            } else {
+                currentVpvrProfile = calcVpvrWindow(rawBars, sliceStart, len - 1, VPVR_BINS);
+            }
+
+            const labels = disp.map(r => r.date);
+
+            function updateHoverPanel(fullIdx) {
+                const panel = document.getElementById('hoverInfoPanel');
+                if (!panel || fullIdx < 0 || fullIdx >= len) return;
+                const r = recs[fullIdx];
+                const u = analyzed.unit;
+                const ohlcTxt = analyzed.hasOHLC
+                    ? `始:${r.open.toLocaleString()} / 高:${r.high.toLocaleString()} / 安:${r.low.toLocaleString()} / 終:<strong class="text-yellow-300">${r.close.toLocaleString()}${u}</strong>`
+                    : `終:<strong class="text-yellow-300">${r.close.toLocaleString()}${u}</strong>`;
+                const sigHtml = r.stageAlerts.length > 0
+                    ? r.stageAlerts.map(s => `<span class="px-1.5 py-0.5 rounded bg-amber-900/90 border border-amber-500 text-amber-200 font-bold text-[10px]">${s}</span>`).join(' ')
+                    : '';
+                const candleHtml = r.candleWarns.length > 0
+                    ? `<span class="px-1.5 py-0.5 rounded bg-orange-950 border border-orange-600 text-orange-300 text-[10px]">足:${r.candleWarns.join('・')}</span>` : '';
+
+                panel.innerHTML = `
+                    <div class="flex flex-col gap-1.5 w-full font-mono">
+                        <div class="flex flex-wrap items-center justify-between border-b border-gray-700/70 pb-1 gap-2">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span class="text-yellow-300 font-bold text-sm">${r.date}</span>
+                                <span class="text-gray-200">${ohlcTxt} <span class="${r.chg >= 0 ? 'text-emerald-400' : 'text-red-400'}">(${fmtSign(r.chg)}%)</span></span>
+                                <span>出来高倍率:<strong class="${(r.volRatio ?? 0) >= 1.5 ? 'text-emerald-300' : 'text-gray-300'}">${r.volRatio ?? '-'}x</strong></span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="bg-gray-800 px-2 py-0.5 rounded border border-purple-700 text-purple-200 text-[10.5px] font-sans font-bold">${r.rfStatus.icon} ${r.rfStatus.title}</span>
+                                ${sigHtml} ${candleHtml}
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between text-[10.5px] text-gray-300 gap-2">
+                            <div class="flex flex-wrap gap-x-3 gap-y-0.5">
+                                <span>25日:<strong class="text-sky-300">${r.ma25 ?? '-'}${u}</strong>(${r.div25 !== null ? fmtSign(r.div25) + '%' : '-'} / ${r.zMa25 !== null ? fmtSign(r.zMa25) + 'ATR' : '-'})</span>
+                                <span>200日:${r.div200 !== null ? fmtSign(r.div200) + '%' : '-'}</span>
+                                <span>RSI14:<strong class="${(r.rsi14 ?? 50) < 30 ? 'text-indigo-300' : (r.rsi14 ?? 50) > 70 ? 'text-orange-300' : 'text-cyan-300'}">${r.rsi14 ?? '-'}</strong> / StochK:${r.stochK ?? '-'} / MFI:${r.mfi14 ?? '-'}</span>
+                                <span>DD60:${r.dd60 ?? '-'}%</span>
+                            </div>
+                            <div class="flex flex-wrap gap-x-3 text-[10.5px]">
+                                <span>POC:<strong class="text-amber-300">${r.vpPocPrice ?? '-'}${u}</strong>(${r.vpPocDist !== null ? fmtSign(r.vpPocDist) + '%' : '-'})</span>
+                                <span>上値しこり:<strong class="${(r.vpOv15 ?? 50) < 25 ? 'text-emerald-300' : 'text-orange-300'}">${r.vpOv15 ?? '-'}%</strong></span>
+                                <span class="text-purple-300">フロー比(5/10/20): ${r.rf5 ?? '-'}/${r.rf10 ?? '-'}/${r.rf20 ?? '-'}%</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const onHoverSync = (evt, els) => {
+                if (!els || els.length === 0) return;
+                updateHoverPanel(sliceStart + els[0].index);
+            };
+
+            // --- メインチャート描画 ---
+            if (mainChartInst) mainChartInst.destroy();
+            const mainCtx = document.getElementById('mainChart').getContext('2d');
+            mainChartInst = new Chart(mainCtx, {
+                type: 'bar',
+                plugins: [vpvrPlugin],
+                data: {
+                    labels,
+                    datasets: [
+                        // 独立最前面：4段階アラート印
+                        {
+                            type: 'line',
+                            label: '4段階アラート(👑本気/⚓打診/🟠半売/🚨全売)',
+                            data: disp.map(r => r.plotMarker ? r.close : null),
+                            showLine: false,
+                            pointBackgroundColor: disp.map(r => r.plotMarker ? r.plotMarker.color : 'transparent'),
+                            pointBorderColor: disp.map(r => r.plotMarker ? r.plotMarker.border : 'transparent'),
+                            pointBorderWidth: 1.5,
+                            pointRadius: disp.map(r => r.plotMarker ? r.plotMarker.radius : 0),
+                            pointStyle: disp.map(r => r.plotMarker ? r.plotMarker.style : 'circle'),
+                            yAxisID: 'yPrice',
+                            hidden: !showStageMarks,
+                            order: 0
+                        },
+                        {
+                            type: 'line', label: '株価', data: disp.map(r => r.close),
+                            borderColor: '#eab308', backgroundColor: '#eab308', borderWidth: 2,
+                            pointRadius: 0, tension: 0.06, yAxisID: 'yPrice', order: 1
+                        },
+                        {
+                            type: 'line', label: '25日線', data: disp.map(r => r.ma25),
+                            borderColor: '#38bdf8', borderWidth: 1.8, pointRadius: 0, yAxisID: 'yPrice',
+                            hidden: !showMA25, order: 2
+                        },
+                        {
+                            type: 'line', label: '200日線', data: disp.map(r => r.ma200),
+                            borderColor: '#10b981', borderWidth: 1.8, pointRadius: 0, yAxisID: 'yPrice',
+                            hidden: !showMA200, order: 2
+                        },
+                        {
+                            type: 'line', label: '5日線', data: disp.map(r => r.ma5),
+                            borderColor: '#f472b6', borderWidth: 1.2, pointRadius: 0, yAxisID: 'yPrice',
+                            hidden: !showMA5, order: 2
+                        },
+                        {
+                            type: 'line', label: '75日線', data: disp.map(r => r.ma75),
+                            borderColor: '#fb923c', borderWidth: 1.4, pointRadius: 0, yAxisID: 'yPrice',
+                            hidden: !showMA75, order: 2
+                        },
+                        {
+                            type: 'line', label: 'ATR防衛線(25日-1ATR)', data: disp.map(r => r.atrStopPrice),
+                            borderColor: 'rgba(239, 68, 68, 0.85)', borderDash: [4, 4], borderWidth: 1.4,
+                            pointRadius: 0, yAxisID: 'yPrice', hidden: !showAtrStop, order: 3
+                        },
+                        {
+                            type: 'line', label: 'BB +2σ', data: disp.map(r => r.bbUp),
+                            borderColor: 'rgba(148, 163, 184, 0.5)', borderDash: [3, 3], borderWidth: 1,
+                            pointRadius: 0, yAxisID: 'yPrice', hidden: !showBB, order: 3
+                        },
+                        {
+                            type: 'line', label: 'BB -2σ', data: disp.map(r => r.bbLo),
+                            borderColor: 'rgba(148, 163, 184, 0.5)', borderDash: [3, 3], borderWidth: 1,
+                            pointRadius: 0, yAxisID: 'yPrice', hidden: !showBB, order: 3
+                        },
+                        {
+                            type: 'bar', label: '出来高', data: disp.map(r => r.volume),
+                            backgroundColor: disp.map(r => r.chg >= 0 ? 'rgba(16,185,129,0.22)' : 'rgba(239,68,68,0.22)'),
+                            yAxisID: 'yVol', hidden: !showVolBar, order: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { labels: { color: '#d1d5db', boxWidth: 11, font: { size: 10.5 } } },
+                        tooltip: { enabled: false }
+                    },
+                    onHover: onHoverSync,
+                    scales: {
+                        x: { grid: { color: '#374151' }, ticks: { color: '#9ca3af', maxTicksLimit: 12 } },
+                        yPrice: {
+                            type: 'linear', position: 'left',
+                            title: { display: true, text: `株価 (${analyzed.unit})`, color: '#eab308' },
+                            grid: { color: '#374151' }, ticks: { color: '#eab308' }
+                        },
+                        yVol: {
+                            type: 'linear', position: 'right', display: false,
+                            suggestedMax: Math.max(...disp.map(r => r.volume)) * 4.5,
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // --- サブ1: RSI(14) & ストキャス ---
+            document.getElementById('subRsiWrap').classList.toggle('hidden', !showSubRsi);
+            if (subRsiInst) { subRsiInst.destroy(); subRsiInst = null; }
+            if (showSubRsi) {
+                subRsiInst = new Chart(document.getElementById('subRsiChart').getContext('2d'), {
+                    type: 'line',
+                    plugins: [hLinesPlugin],
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'RSI(14)', data: disp.map(r => r.rsi14), borderColor: '#22d3ee', borderWidth: 1.8, pointRadius: 0 },
+                            { label: 'Stoch %K', data: disp.map(r => r.stochK), borderColor: 'rgba(251, 191, 36, 0.55)', borderWidth: 1.1, pointRadius: 0 },
+                            { label: 'Stoch %D', data: disp.map(r => r.stochD), borderColor: 'rgba(244, 114, 182, 0.55)', borderWidth: 1.1, pointRadius: 0 }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, animation: false,
+                        interaction: { mode: 'index', intersect: false },
+                        onHover: onHoverSync,
+                        plugins: {
+                            legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
+                            tooltip: { enabled: false },
+                            hLinesPlugin: { lines: [{ value: 30, color: 'rgba(99,102,241,0.8)', width: 1.2 }, { value: 70, color: 'rgba(249,115,22,0.8)', width: 1.2 }] }
+                        },
+                        scales: {
+                            x: { display: false },
+                            y: { min: 0, max: 100, grid: { color: '#374151' }, ticks: { color: '#9ca3af', stepSize: 20 } }
+                        }
+                    }
+                });
+            }
+
+            // --- サブ2: ローリング資金フロー比 (5/10/20日) & MFI(14) ---
+            document.getElementById('subFlowWrap').classList.toggle('hidden', !showSubFlow);
+            if (subFlowInst) { subFlowInst.destroy(); subFlowInst = null; }
+            if (showSubFlow) {
+                subFlowInst = new Chart(document.getElementById('subFlowChart').getContext('2d'), {
+                    type: 'line',
+                    plugins: [hLinesPlugin],
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: '5日フロー比(%)', data: disp.map(r => r.rf5), borderColor: '#c084fc', borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
+                            { label: '20日フロー比(%)', data: disp.map(r => r.rf20), borderColor: '#38bdf8', borderWidth: 1.8, pointRadius: 0, yAxisID: 'y' },
+                            { label: 'MFI(14)', data: disp.map(r => r.mfi14), borderColor: 'rgba(250, 204, 21, 0.6)', borderDash: [3, 3], borderWidth: 1.2, pointRadius: 0, yAxisID: 'yMfi' }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, animation: false,
+                        interaction: { mode: 'index', intersect: false },
+                        onHover: onHoverSync,
+                        plugins: {
+                            legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
+                            tooltip: { enabled: false },
+                            hLinesPlugin: { lines: [{ value: 0, color: 'rgba(255,255,255,0.5)', width: 1.2 }] }
+                        },
+                        scales: {
+                            x: { display: false },
+                            y: { position: 'left', grid: { color: '#374151' }, ticks: { color: '#c084fc' } },
+                            yMfi: { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { color: '#fde047', stepSize: 25 } }
+                        }
+                    }
+                });
+            }
+
+            // --- サブ3: ATR正規化乖離(z_ma25) & 60日ドローダウン(DD60%) ---
+            document.getElementById('subAtrWrap').classList.toggle('hidden', !showSubAtr);
+            if (subAtrInst) { subAtrInst.destroy(); subAtrInst = null; }
+            if (showSubAtr) {
+                subAtrInst = new Chart(document.getElementById('subAtrChart').getContext('2d'), {
+                    type: 'line',
+                    plugins: [hLinesPlugin],
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'ATR乖離 z_ma25', data: disp.map(r => r.zMa25), borderColor: '#fb7185', borderWidth: 1.8, pointRadius: 0, yAxisID: 'y' },
+                            { label: '60日高値DD(%)', data: disp.map(r => r.dd60), borderColor: 'rgba(148,163,184,0.6)', backgroundColor: 'rgba(148,163,184,0.12)', fill: true, borderWidth: 1.2, pointRadius: 0, yAxisID: 'yDd' }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, animation: false,
+                        interaction: { mode: 'index', intersect: false },
+                        onHover: onHoverSync,
+                        plugins: {
+                            legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
+                            tooltip: { enabled: false },
+                            hLinesPlugin: { lines: [{ value: -1.5, color: 'rgba(99,102,241,0.8)' }, { value: -1.0, color: 'rgba(239,68,68,0.85)', width: 1.3 }, { value: 2.5, color: 'rgba(249,115,22,0.8)' }] }
+                        },
+                        scales: {
+                            x: { display: false },
+                            y: { position: 'left', grid: { color: '#374151' }, ticks: { color: '#fb7185' } },
+                            yDd: { position: 'right', max: 0, grid: { display: false }, ticks: { color: '#9ca3af' } }
+                        }
+                    }
+                });
+            }
+
+            // --- サブ4: 出来高急増倍率 ---
+            document.getElementById('subVolWrap').classList.toggle('hidden', !showSubVol);
+            if (subVolInst) { subVolInst.destroy(); subVolInst = null; }
+            if (showSubVol) {
+                subVolInst = new Chart(document.getElementById('subVolChart').getContext('2d'), {
+                    type: 'bar',
+                    plugins: [hLinesPlugin],
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: '出来高倍率(vs 20日平均)',
+                            data: disp.map(r => r.volRatio),
+                            backgroundColor: disp.map(r => (r.volRatio ?? 0) >= 1.5 ? (r.chg >= 0 ? 'rgba(16,185,129,0.85)' : 'rgba(239,68,68,0.85)') : 'rgba(107,114,128,0.45)')
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, animation: false,
+                        interaction: { mode: 'index', intersect: false },
+                        onHover: onHoverSync,
+                        plugins: {
+                            legend: { labels: { color: '#d1d5db', boxWidth: 10, font: { size: 10 } } },
+                            tooltip: { enabled: false },
+                            hLinesPlugin: { lines: [{ value: 1.5, color: 'rgba(250,204,21,0.85)', width: 1.2 }] }
+                        },
+                        scales: {
+                            x: { display: false },
+                            y: { min: 0, grid: { color: '#374151' }, ticks: { color: '#9ca3af' } }
+                        }
+                    }
+                });
+            }
+
+            updateHoverPanel(len - 1);
+        }
+
+        // =====================================================================
+        // 2. 個別株・ETF スクリーニング（起点非依存フロー×VPVR）
+        // =====================================================================
+        function updateGroupingTable() {
+            const stockContainer = document.getElementById('groupingTableContainer');
+            const etfContainer = document.getElementById('etfGroupingTableContainer');
+            if (latestSummaryMap.size === 0) return;
+
+            const stockGroups = { positive: [], changing: [], negative: [] };
+            const etfGroups = { positive: [], changing: [], negative: [] };
+
+            latestSummaryMap.forEach((item, code) => {
+                const last = item.records[item.records.length - 1];
+                if (!last || last.rfStatus.group === 'pending') return;
+                const entry = { code, item, last };
+                if (getAssetCategory(item.meta) === 'ETF') etfGroups[last.rfStatus.group].push(entry);
+                else stockGroups[last.rfStatus.group].push(entry);
+            });
+
+            const sortG = (g) => ['positive', 'changing', 'negative'].forEach(k => {
+                g[k].sort((a, b) => a.last.rfStatus.rank !== b.last.rfStatus.rank
+                    ? a.last.rfStatus.rank - b.last.rfStatus.rank
+                    : (b.last.rf5 ?? -99) - (a.last.rf5 ?? -99));
+            });
+            sortG(stockGroups); sortG(etfGroups);
+
+            const renderSec = (title, col, bg, list) => {
+                let html = `<div class="${bg} rounded p-2 shadow-sm">`;
+                html += `<h3 class="text-xs font-bold ${col} mb-1.5 border-b border-gray-700/60 pb-1 flex justify-between"><span>${title}</span><span>${list.length}件</span></h3><ul class="space-y-1">`;
+                if (list.length === 0) html += `<li class="text-[10px] text-gray-500 p-1">該当なし</li>`;
+                else list.forEach(s => {
+                    const sigTag = s.last.stageAlerts.length > 0
+                        ? `<span class="text-[9px] px-1 rounded bg-amber-900/90 text-amber-200 border border-amber-500/70 truncate max-w-[140px]">${s.last.stageAlerts[0]}</span>` : '';
+                    const ovTxt = s.last.vpOv15 !== null ? `しこり:${s.last.vpOv15}%` : '';
+                    const ovCol = (s.last.vpOv15 ?? 50) < 20 ? 'text-emerald-300' : (s.last.vpOv15 ?? 50) < 40 ? 'text-gray-300' : 'text-orange-300';
+                    html += `
+                        <li onclick="changeStock('${s.code}')" class="flex justify-between items-center text-[11px] text-gray-300 hover:bg-gray-700/60 p-1.5 rounded cursor-pointer transition gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1 flex-wrap">
+                                    <span class="font-semibold text-gray-100">${s.code} ${s.item.meta.name}</span>
+                                    ${sigTag}
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-0.5 text-[9.5px] text-gray-400 font-mono">
+                                    <span class="px-1 rounded bg-gray-900 border border-gray-700 font-sans text-gray-300">${s.last.rfStatus.icon} ${s.last.rfStatus.title}</span>
+                                    <span class="${ovCol}">${ovTxt}</span>
+                                    <span>RSI:${s.last.rsi14 ?? '-'}</span>
+                                </div>
+                            </div>
+                            <span class="font-mono text-xs flex-shrink-0 ${(s.last.rf5 ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400'}">${s.last.rf5 !== null ? fmtSign(s.last.rf5) + '%' : '-'}</span>
+                        </li>`;
+                });
+                html += `</ul></div>`;
+                return html;
+            };
+
+            const renderAll = (g) =>
+                renderSec('🟢 資金流入・好転', 'text-emerald-400', 'bg-emerald-900/20 border border-emerald-800/50', g.positive) +
+                renderSec('🟡 押し目調整・失速・横ばい', 'text-yellow-400', 'bg-yellow-900/20 border border-yellow-800/50', g.changing) +
+                renderSec('🔴 資金流出・下落', 'text-red-400', 'bg-red-900/20 border border-red-800/50', g.negative);
+
+            stockContainer.innerHTML = renderAll(stockGroups);
+            etfContainer.innerHTML = renderAll(etfGroups);
+        }
+
+        // =====================================================================
+        // 3. セクター別 ローリング資金フロー比
+        // =====================================================================
+        function updateSectorChart() {
+            if (latestSummaryMap.size === 0) return;
+            const secSums = {}, secCnt = {};
+            latestSummaryMap.forEach((item, code) => {
+                const rawBars = rawGroupedMap.get(code).bars;
+                const n = rawBars.length;
+                if (n < selectedSectorDays + 1) return;
+                let sNf = 0, sT = 0;
+                for (let i = n - selectedSectorDays; i < n; i++) {
+                    const chg = Math.max(-35, Math.min(35, ((rawBars[i].close - rawBars[i - 1].close) / rawBars[i - 1].close) * 100));
+                    const t = rawBars[i].turnover > 0 ? rawBars[i].turnover : rawBars[i].close * rawBars[i].volume;
+                    sNf += t * (chg / 100);
+                    sT += t;
+                }
+                if (sT <= 0) return;
+                const rf = (sNf / sT) * 100;
+                const sec = item.meta.sector;
+                secSums[sec] = (secSums[sec] || 0) + rf;
+                secCnt[sec] = (secCnt[sec] || 0) + 1;
+            });
+
+            const labels = Object.keys(secSums).sort((a, b) => (secSums[a] / secCnt[a]) - (secSums[b] / secCnt[b]));
+            const vals = labels.map(s => round2(secSums[s] / secCnt[s]));
+
+            if (sectorChartInst) sectorChartInst.destroy();
+            sectorChartInst = new Chart(document.getElementById('sectorChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: '平均資金フロー比(%)',
+                        data: vals,
+                        backgroundColor: vals.map(v => v >= 0 ? 'rgba(16,185,129,0.72)' : 'rgba(239,68,68,0.72)'),
+                        borderColor: vals.map(v => v >= 0 ? '#10b981' : '#ef4444'),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: '#374151' }, ticks: { color: '#9ca3af', callback: v => v + '%' } },
+                        x: { grid: { display: false }, ticks: { color: '#d1d5db', maxRotation: 45, minRotation: 45 } }
+                    }
+                }
+            });
+        }
+
+        // =====================================================================
+        // 4. 指定日付 時系列マトリクス
+        // =====================================================================
+        function renderMatrixTable() {
+            const headerRow = document.getElementById('matrixTableHeader');
+            const body = document.getElementById('matrixTableBody');
+            if (latestSummaryMap.size === 0 || matrixSelectedDates.length === 0) {
+                body.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500">比較日付を追加してください</td></tr>`;
+                return;
+            }
+
+            let hHtml = `<th class="p-2.5 min-w-[160px] sticky left-0 bg-gray-900 z-10 border-r border-gray-700">銘柄名 / コード</th>`;
+            matrixSelectedDates.forEach((dt, idx) => {
+                hHtml += `<th class="p-2.5 min-w-[175px] border-r border-gray-700 text-center">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-yellow-300 font-mono">${dt}</span>
+                        <button onclick="removeMatrixDate(${idx})" class="text-gray-500 hover:text-red-400 text-xs px-1">✕</button>
+                    </div></th>`;
+            });
+            headerRow.innerHTML = hHtml;
+
+            let bHtml = '';
+            latestSummaryMap.forEach((item, code) => {
+                const cat = getAssetCategory(item.meta);
+                if (selectedCategory !== 'ALL' && selectedCategory !== cat) return;
+                bHtml += `<tr class="hover:bg-gray-800/60 transition border-b border-gray-800">`;
+                bHtml += `<td onclick="changeStock('${code}')" class="p-2.5 sticky left-0 bg-gray-900 z-10 border-r border-gray-700 font-semibold cursor-pointer hover:text-emerald-400 transition">
+                    <div>${item.meta.name}</div><div class="text-[10px] text-gray-500 font-mono">${code}</div></td>`;
+
+                matrixSelectedDates.forEach(dt => {
+                    let rec = null;
+                    for (let i = item.records.length - 1; i >= 0; i--) {
+                        if (item.records[i].date <= dt) { rec = item.records[i]; break; }
+                    }
+                    if (!rec || rec.rfStatus.group === 'pending') {
+                        bHtml += `<td class="p-2 text-center border-r border-gray-800 text-gray-600">データ不足</td>`;
+                    } else {
+                        const st = rec.rfStatus;
+                        const bgBadge = st.color === 'emerald' ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60'
+                            : st.color === 'red' ? 'bg-red-950/80 text-red-300 border-red-700/60'
+                            : st.color === 'yellow' ? 'bg-yellow-950/80 text-yellow-300 border-yellow-700/60'
+                            : 'bg-gray-800 text-gray-300 border-gray-700';
+                        const sigHtml = rec.stageAlerts.length > 0
+                            ? `<span class="inline-block text-[9.5px] px-1.5 py-0.5 rounded bg-amber-900/90 text-amber-200 border border-amber-500/70 font-bold truncate max-w-[155px]">${rec.stageAlerts[0]}</span>` : '';
+                        bHtml += `<td onclick="changeStock('${code}')" class="p-2 border-r border-gray-800 cursor-pointer text-center">
+                            <div class="inline-flex flex-col items-center p-2 rounded border ${bgBadge} w-full space-y-1">
+                                <span class="font-bold text-[11px]">${st.icon} ${st.title}</span>
+                                ${sigHtml}
+                                <div class="text-[9.5px] text-gray-300 font-mono w-full bg-gray-900/80 p-1 rounded border border-gray-700/60 text-left space-y-0.5">
+                                    <div class="flex justify-between"><span class="text-gray-400">フロー5/20:</span><span>${rec.rf5 ?? '-'}% / ${rec.rf20 ?? '-'}%</span></div>
+                                    <div class="flex justify-between"><span class="text-gray-400">RSI / z25:</span><span>${rec.rsi14 ?? '-'} / ${rec.zMa25 !== null ? fmtSign(rec.zMa25) : '-'}</span></div>
+                                </div>
+                                <span class="text-[11px] text-yellow-400 font-mono font-bold">${rec.close.toLocaleString()}${item.unit}</span>
+                            </div></td>`;
+                    }
+                });
+                bHtml += `</tr>`;
+            });
+            body.innerHTML = bHtml;
+        }
+
+        function removeMatrixDate(idx) {
+            matrixSelectedDates.splice(idx, 1);
+            renderMatrixTable();
+        }
+
+        // =====================================================================
+        // イベントリスナー
+        // =====================================================================
+        document.getElementById('loadDemoBtn').addEventListener('click', () => processData(generateDemoData()));
+
+        document.getElementById('csvFileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById('loadStatusText').textContent = 'CSV解析中...（大容量ファイルは数秒かかります）';
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                complete: (res) => processData(res.data)
+            });
+        });
+
+        document.getElementById('toggleGuideBtn').addEventListener('click', () => {
+            const c = document.getElementById('guideContent');
+            c.classList.toggle('hidden');
+            document.getElementById('guideArrow').innerText = c.classList.contains('hidden') ? '▼ 表示' : '▲ 閉じる';
+        });
+
+        document.getElementById('addMatrixDateBtn').addEventListener('click', () => {
+            const val = document.getElementById('matrixDatePicker').value;
+            if (val && !matrixSelectedDates.includes(val)) {
+                matrixSelectedDates.push(val);
+                matrixSelectedDates.sort((a, b) => a < b ? 1 : -1);
+                renderMatrixTable();
+            }
+        });
+
+        document.getElementById('resetMatrixDatesBtn').addEventListener('click', () => {
+            if (allDatesDesc.length >= 60) {
+                matrixSelectedDates = [...new Set([allDatesDesc[0], allDatesDesc[5], allDatesDesc[20], allDatesDesc[60]])];
+                renderMatrixTable();
+            }
+        });
+
+        const stockSelect = document.getElementById('stockSelect');
+        stockSelect.addEventListener('change', () => drawAllChartsForStock(stockSelect.value));
+        stockSelect.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const len = stockSelect.options.length;
+            if (len <= 1) return;
+            let idx = stockSelect.selectedIndex + (e.deltaY > 0 ? 1 : -1);
+            if (idx >= len) idx = 0;
+            if (idx < 0) idx = len - 1;
+            stockSelect.selectedIndex = idx;
+            drawAllChartsForStock(stockSelect.value);
+        });
+
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.cat-btn').forEach(b => b.className = 'cat-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
+                e.target.className = 'cat-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition';
+                selectedCategory = e.target.getAttribute('data-cat');
+                updateStockDropdown();
+                updateDashboards();
+            });
+        });
+
+        document.querySelectorAll('.alert-filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.alert-filter-btn').forEach(b => b.className = 'alert-filter-btn px-2 py-0.5 rounded bg-gray-800 text-gray-300 hover:bg-gray-700 transition');
+                e.target.className = 'alert-filter-btn px-2 py-0.5 rounded bg-amber-600 text-white font-bold transition';
+                selectedAlertFilter = e.target.getAttribute('data-af');
+                renderLatestAlerts();
+            });
+        });
+
+        document.querySelectorAll('.chart-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.chart-btn').forEach(b => b.className = 'chart-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
+                e.target.className = 'chart-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition';
+                selectedChartDays = parseInt(e.target.getAttribute('data-cdays'));
+                const c = stockSelect.value;
+                if (c) drawAllChartsForStock(c);
+            });
+        });
+
+        document.querySelectorAll('.vpvr-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.vpvr-btn').forEach(b => b.className = 'vpvr-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
+                e.target.className = 'vpvr-btn text-xs px-2 py-0.5 rounded bg-amber-600 text-white font-bold transition';
+                vpvrMode = e.target.getAttribute('data-vpvr');
+                const c = stockSelect.value;
+                if (c) drawAllChartsForStock(c);
+            });
+        });
+
+        document.querySelectorAll('.sector-trend-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.sector-trend-btn').forEach(b => b.className = 'sector-trend-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
+                e.target.className = 'sector-trend-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition';
+                selectedSectorDays = parseInt(e.target.getAttribute('data-sdays'));
+                updateSectorChart();
+            });
+        });
+
+        function setupToggle(btnId, label, activeCls, getState, setState) {
+            const btn = document.getElementById(btnId);
+            btn.addEventListener('click', () => {
+                const next = !getState();
+                setState(next);
+                btn.textContent = `${label}: ${next ? 'ON' : 'OFF'}`;
+                btn.className = next
+                    ? `px-2 py-0.5 rounded border font-semibold transition ${activeCls}`
+                    : 'px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400';
+                const c = stockSelect.value;
+                if (c) drawAllChartsForStock(c);
+            });
+        }
+
+        setupToggle('toggleStageMarksBtn', '4段階印', 'bg-amber-600/80 border-amber-400 text-white', () => showStageMarks, v => showStageMarks = v);
+        setupToggle('toggleMA25Btn', '25日線', 'bg-sky-600/80 border-sky-400 text-white', () => showMA25, v => showMA25 = v);
+        setupToggle('toggleMA200Btn', '200日線', 'bg-emerald-700/80 border-emerald-400 text-white', () => showMA200, v => showMA200 = v);
+        setupToggle('toggleMA5Btn', '5日線', 'bg-pink-600/80 border-pink-400 text-white', () => showMA5, v => showMA5 = v);
+        setupToggle('toggleMA75Btn', '75日線', 'bg-orange-600/80 border-orange-400 text-white', () => showMA75, v => showMA75 = v);
+        setupToggle('toggleAtrStopBtn', 'ATR防衛線(-1ATR)', 'bg-red-700/80 border-red-400 text-white', () => showAtrStop, v => showAtrStop = v);
+        setupToggle('toggleBBBtn', 'ボリンジャー±2σ', 'bg-slate-600/80 border-slate-400 text-white', () => showBB, v => showBB = v);
+        setupToggle('toggleVolBarBtn', '出来高バー', 'bg-teal-700/80 border-teal-400 text-white', () => showVolBar, v => showVolBar = v);
+
+        setupToggle('toggleSubRsiBtn', 'RSI(14) & ストキャス', 'bg-cyan-700/80 border-cyan-400 text-white', () => showSubRsi, v => showSubRsi = v);
+        setupToggle('toggleSubFlowBtn', 'ローリング資金フロー比 & MFI', 'bg-purple-700/80 border-purple-400 text-white', () => showSubFlow, v => showSubFlow = v);
+        setupToggle('toggleSubAtrBtn', 'ATR乖離(z25) & 60日DD', 'bg-rose-700/80 border-rose-400 text-white', () => showSubAtr, v => showSubAtr = v);
+        setupToggle('toggleSubVolBtn', '出来高急増倍率', 'bg-emerald-700/80 border-emerald-400 text-white', () => showSubVol, v => showSubVol = v);
+    </script>
+</body>
+</html>
