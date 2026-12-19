@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>長期ファンダ投資家専用・売り場V3+ × PBR底値買い × 高配当3段買い場 統合ツール Ver.42</title>
+    <title>長期ファンダ投資家専用・売り場V3+ × PBR底値買い × 高配当3段買い場 統合ツール Ver.43</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -23,7 +23,7 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-xl md:text-2xl font-bold text-amber-400">長期ファンダ投資家・売り場V3+ × PBR買い場 × 高配当3段買い場 統合ツール</h1>
-                        <span class="bg-amber-900/80 text-amber-200 text-xs px-2 py-0.5 rounded border border-amber-500/70 font-semibold">Ver.42 4年財務＆高配当タブ統合版 (GAS Ver.9.1 / Colab Ver.7同期)</span>
+                        <span class="bg-amber-900/80 text-amber-200 text-xs px-2 py-0.5 rounded border border-amber-500/70 font-semibold">Ver.43 4年財務＆高配当タブ統合版 (GAS Ver.9.2 / Colab Ver.7同期)</span>
                         <span id="dataModeBadge" class="hidden text-xs px-2 py-0.5 rounded border font-semibold"></span>
                     </div>
                     <p class="text-xs md:text-sm text-gray-400 mt-1">
@@ -204,7 +204,8 @@
                     <span class="text-[11px] text-gray-400">数値を変えると即座に全銘柄・チャートへ反映されます（例：200日+60%→+70%など心地よい位置を探索）</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="copyGasConfigBtn" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1 rounded font-semibold transition shadow">📋 この設定をGAS Ver.9.1用にコピー</button>
+                    <button id="copyGasConfigBtn" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1 rounded font-semibold transition shadow">📋 この設定をGAS Ver.9.2用にコピー</button>
+                    <button id="copyMinPbrMapBtn" class="bg-indigo-700 hover:bg-indigo-600 text-white text-xs px-3 py-1 rounded font-semibold transition shadow">📋 最低PBR一覧をGAS用にコピー</button>
                     <button id="resetParamsBtn" class="bg-gray-700 hover:bg-gray-600 text-gray-200 text-xs px-2.5 py-1 rounded transition">V3+初期値に戻す</button>
                 </div>
             </div>
@@ -280,9 +281,9 @@
                 <div class="bg-gray-900/90 p-2.5 rounded-lg border border-emerald-700/80 space-y-1.5">
                     <div class="flex justify-between items-center text-[11px]">
                         <span class="text-emerald-300 font-semibold">💎 買いPBR余裕</span>
-                        <strong id="valPbrBuf" class="font-mono text-emerald-300">+10%</strong>
+                        <strong id="valPbrBuf" class="font-mono text-emerald-300">+0%</strong>
                     </div>
-                    <input id="paramPbrBuf" type="range" min="0" max="30" step="2" value="10" class="w-full cursor-pointer">
+                    <input id="paramPbrBuf" type="range" min="0" max="30" step="1" value="0" class="w-full cursor-pointer">
                     <div class="flex justify-between items-center text-[10px] gap-1">
                         <span class="text-gray-400 whitespace-nowrap">任意目標PBR:</span>
                         <input id="paramCustomPbr" type="number" step="0.05" min="0.1" max="20" placeholder="自動" class="w-16 bg-gray-800 border border-indigo-500 rounded px-1 py-0.5 text-center text-indigo-200 font-mono text-[10.5px]">
@@ -299,7 +300,7 @@
                         <span>🔔 売り場アラート ＆ 💎PBR買い場接近 監視一覧</span>
                         <span id="latestAlertCountBadge" class="text-xs bg-amber-900/80 text-amber-200 px-2 py-0.5 rounded border border-amber-600/60">0件</span>
                     </h2>
-                    <p class="text-[11px] text-gray-400">優先順：🚨最終全売 ＞ 🔴天井本命(40%) ＞ 🟠恩株利確(30%) ＞ 💎PBR買い場圏(最低PBR+余裕内) ＞ 🔥大相場・POC2倍監視圏</p>
+                    <p class="text-[11px] text-gray-400">優先順：🚨最終全売 ＞ 🔴天井本命(40%) ＞ 🚀3年POC 3倍到達 ＞ 🟠恩株利確(30%) ＞ 💎最低PBR買い場タッチ ＞ 🔥大相場・POC2倍監視圏</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-1 bg-gray-900 p-1 rounded border border-gray-700 text-[11px]">
                     <button data-af="ALL" class="alert-filter-btn px-2 py-0.5 rounded bg-amber-600 text-white font-bold transition">すべて</button>
@@ -517,7 +518,7 @@
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-gray-700 pb-3">
                     <div>
                         <h2 class="text-lg font-bold text-emerald-400 flex items-center gap-2">
-                            <span>💰 高配当優良株 3段階買い場監視ボード（GAS Ver.9.1完全同期）</span>
+                            <span>💰 高配当優良株 3段階買い場監視ボード（GAS Ver.9.2完全同期）</span>
                             <span id="divHitCountBadge" class="text-xs bg-emerald-900/80 text-emerald-200 px-2 py-0.5 rounded border border-emerald-500/60">到達 0件</span>
                         </h2>
                         <p class="text-xs text-gray-400 mt-0.5">
@@ -671,7 +672,7 @@
             POC_MULT1: 2.0,           // POC心理ライン 第1目標倍率
             POC_MULT2: 3.0,           // POC心理ライン 第2目標倍率
             USE_POC_TRIGGER: false,   // trueにすると「3年POC×第1倍率到達後の5週線割れ」でも🟠恩株利確を発動
-            PBR_BUY_BUFFER_PCT: 10.0  // 💎買い場接近判定：過去最低PBRから+〇%以内
+            PBR_BUY_BUFFER_PCT: 0.0   // 💎買い場タッチ判定：0%＝最低PBR×最新BPSタッチ（スライダーで+30%まで調整可）
         };
 
         let PARAMS = { ...DEFAULT_PARAMS };
@@ -702,7 +703,7 @@
         let vpvrMode = 'VISIBLE';
         let activeTopTab = 'MAIN'; // 'MAIN' | 'DIV'
 
-        // 高配当12銘柄のデフォルト設定（GAS Ver.9.1完全同期・UI上でリアルタイム編集可）
+        // 高配当12銘柄のデフォルト設定（GAS Ver.9.2完全同期・UI上でリアルタイム編集可）
         const DEFAULT_DIV_RULES = {
             '8593': { name: '三菱HCキャピタル', dps: 51.0,  y1: 4.75, y2: 5.25, y3: 6.00 },
             '1928': { name: '積水ハウス',       dps: 145.0, y1: 4.75, y2: 5.25, y3: 6.00 },
@@ -1603,8 +1604,9 @@
                 if (match) {
                     const sig = item.latestWeekSig;
                     const inPbrBuy = (item.distToFloorPct !== null && item.distToFloorPct <= PARAMS.PBR_BUY_BUFFER_PCT);
+                    const hitPoc3x = (item.poc3yMult !== null && item.poc3yMult >= PARAMS.POC_MULT2);
                     const icon = sig ? (sig.priority === 1 ? ' 🚨' : sig.priority === 2 ? ' 🔴' : ' 🟠')
-                        : (inPbrBuy ? ' 💎' : (item.latestPhase.includes('🔥') ? ' 🔥' : ''));
+                        : (hitPoc3x ? ' 🚀' : (inPbrBuy ? ' 💎' : (item.latestPhase.includes('🔥') ? ' 🔥' : '')));
                     filtered.push({ code, label: `${code} ${item.meta.name}${icon}` });
                 }
             });
@@ -1679,6 +1681,7 @@
                 const last = item.records[item.records.length - 1];
                 const sig = item.latestWeekSig;
                 const isClimax = item.latestPhase.includes('🔥');
+                const hitPoc3x = (item.poc3yMult !== null && item.poc3yMult >= PARAMS.POC_MULT2);
                 const nearPoc2x = (item.poc3yMult !== null && item.poc3yMult >= PARAMS.POC_MULT1 * 0.9);
                 const customPbr = customTargetPbrMap.get(code);
                 const targetPbr = customPbr ?? (item.pbrStats ? item.pbrStats.minPbr : null);
@@ -1686,19 +1689,23 @@
                 const distTarget = (targetPrice && targetPrice > 0) ? round1(((last.close / targetPrice) - 1.0) * 100.0) : null;
                 const inPbrBuy = (distTarget !== null && distTarget <= PARAMS.PBR_BUY_BUFFER_PCT);
 
-                if (!sig && !inPbrBuy && !isClimax && !nearPoc2x) return;
+                if (!sig && !hitPoc3x && !inPbrBuy && !isClimax && !nearPoc2x) return;
 
-                if (selectedAlertFilter === 'SELL' && !sig) return;
+                if (selectedAlertFilter === 'SELL' && !sig && !hitPoc3x) return;
                 if (selectedAlertFilter === 'PBR_BUY' && !inPbrBuy) return;
-                if (selectedAlertFilter === 'WATCH' && (sig || (!isClimax && !nearPoc2x))) return;
+                if (selectedAlertFilter === 'WATCH' && (sig || hitPoc3x || (!isClimax && !nearPoc2x))) return;
 
                 let priority, title;
-                if (selectedAlertFilter === 'PBR_BUY' || (!sig && inPbrBuy)) {
+                if (selectedAlertFilter === 'PBR_BUY' || (!sig && !hitPoc3x && inPbrBuy)) {
                     priority = 3.5;
-                    title = `💎【PBR買い場圏】現在${last.pbr}x (基準${targetPbr}x比 ${fmtSign(distTarget)}%)`;
+                    const pbrTag = distTarget <= 0 ? '💎【最低PBR買い場タッチ】' : '💎【PBR買い場接近】';
+                    title = `${pbrTag}現在${last.pbr}x (基準${targetPbr}x比 ${fmtSign(distTarget)}%)`;
                 } else if (sig) {
                     priority = sig.priority;
-                    title = sig.label;
+                    title = sig.label + (hitPoc3x ? ` ／ 🚀POC${round2(item.poc3yMult)}倍` : '');
+                } else if (hitPoc3x) {
+                    priority = 2.5;
+                    title = `🚀【3年POC ${PARAMS.POC_MULT2}倍到達】現在${round2(item.poc3yMult)}倍 (希少大相場)`;
                 } else if (isClimax) {
                     priority = 4;
                     title = `🔥【大相場クライマックス監視】200日${fmtSign(last.wDiv40 ?? 0)}%`;
@@ -1727,11 +1734,12 @@
                 const p = x.priority;
                 const borderCol = p === 1 ? 'border-red-500/80 bg-red-950/40'
                     : p === 2 ? 'border-rose-500/80 bg-rose-950/40'
+                    : p === 2.5 ? 'border-fuchsia-400/90 bg-fuchsia-950/45'
                     : p === 3 ? 'border-orange-400/80 bg-orange-950/40'
                     : p === 3.5 ? 'border-emerald-400/80 bg-emerald-950/40'
                     : p === 4 ? 'border-amber-400/70 bg-amber-950/30'
                     : 'border-cyan-500/70 bg-cyan-950/30';
-                const titleCol = p === 1 ? 'text-red-300' : p === 2 ? 'text-rose-300' : p === 3 ? 'text-orange-300' : p === 3.5 ? 'text-emerald-300' : p === 4 ? 'text-amber-300' : 'text-cyan-300';
+                const titleCol = p === 1 ? 'text-red-300' : p === 2 ? 'text-rose-300' : p === 2.5 ? 'text-fuchsia-300' : p === 3 ? 'text-orange-300' : p === 3.5 ? 'text-emerald-300' : p === 4 ? 'text-amber-300' : 'text-cyan-300';
                 const multStr = x.item.poc3yMult !== null ? `${round2(x.item.poc3yMult)}倍` : '-';
                 return `
                     <div onclick="changeStock('${x.code}')" class="p-2.5 rounded-lg border ${borderCol} hover:brightness-125 cursor-pointer transition space-y-1">
@@ -1883,6 +1891,15 @@
                 const buyHtml = (showBuyMarks && r.buyMarker)
                     ? `<span class="px-1.5 py-0.5 rounded bg-indigo-900/90 border border-indigo-400 text-indigo-100 text-[10px]">${r.buyMarker.label}</span>` : '';
                 const multAtDay = (activePoc && activePoc > 0) ? `${round2(r.close / activePoc)}倍` : '-';
+                const floorAtDay = (analyzed.pbrStats && r.chartBps) ? round1(r.chartBps * analyzed.pbrStats.minPbr) : null;
+                const floorDistDay = (floorAtDay && floorAtDay > 0) ? round1(((r.close / floorAtDay) - 1.0) * 100.0) : null;
+                const customAtDay = (savedCustom && r.chartBps) ? round1(r.chartBps * savedCustom) : null;
+                const floorHtml = floorAtDay !== null
+                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/70 text-emerald-200">💎緑破線(最低PBR ${analyzed.pbrStats.minPbr}x): <strong class="text-emerald-300">${floorAtDay.toLocaleString()}${u}</strong> <span class="text-[10px]">(${fmtSign(floorDistDay)}%)</span></span>`
+                    : '';
+                const customHtml = customAtDay !== null
+                    ? `<span class="px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-400/70 text-indigo-200">🎯藍破線(${savedCustom}x): <strong>${customAtDay.toLocaleString()}${u}</strong></span>`
+                    : '';
 
                 panel.innerHTML = `
                     <div class="flex flex-col gap-1.5 w-full font-mono">
@@ -1893,6 +1910,7 @@
                                 <span>出来高:<strong class="${(r.volRatio ?? 0) >= 1.5 ? 'text-emerald-300 font-bold' : 'text-gray-300'}">${r.volRatio ?? '-'}x</strong></span>
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5">
+                                ${floorHtml} ${customHtml}
                                 <span class="bg-gray-800 px-2 py-0.5 rounded border border-gray-600 text-gray-200 text-[10px] font-sans font-bold">${r.phase}</span>
                                 ${sellHtml} ${buyHtml}
                             </div>
@@ -1907,7 +1925,7 @@
                             </div>
                             <div class="flex flex-wrap gap-x-3 text-[10.5px]">
                                 ${r.pbr !== null ? `<span>PBR:<strong class="text-emerald-300">${r.pbr}x</strong> / PER:<strong>${r.per ?? '-'}x</strong> (BPS:${r.bps ?? '-'} EPS:${r.eps ?? '-'})</span>` : ''}
-                                <span>表示POC比:<strong class="text-cyan-300">${multAtDay}</strong></span>
+                                <span>表示POC比:<strong class="${(activePoc && r.close / activePoc >= PARAMS.POC_MULT2) ? 'text-fuchsia-300 font-bold' : 'text-cyan-300'}">${multAtDay}</strong></span>
                             </div>
                         </div>
                     </div>
@@ -2390,7 +2408,231 @@
             const el = document.getElementById(id);
             el.addEventListener('input', () => {
                 PARAMS[key] = isFloat ? parseFloat(el.value) : parseInt(el.value, 10);
-        
+                syncParamLabels();
+                if (rawGroupedMap.size > 0) recomputeAllTickers();
+            });
+        }
+
+        bindParamSlider('paramD40', 'CLIMAX_DIV40', true);
+        bindParamSlider('paramD26', 'CLIMAX_DIV26', true);
+        bindParamSlider('paramTrim1Chg', 'TRIM1_WEEK_CHG', true);
+        bindParamSlider('paramTrim2Dd', 'TRIM2_DD26', true);
+        bindParamSlider('paramCb40', 'EXIT_CB40_WEEKS', false);
+        bindParamSlider('paramPbrBuf', 'PBR_BUY_BUFFER_PCT', true);
+
+        document.getElementById('paramCustomPbr').addEventListener('change', (e) => {
+            const c = document.getElementById('stockSelect').value;
+            if (!c) return;
+            const val = parseFloat(e.target.value);
+            if (Number.isFinite(val) && val > 0) customTargetPbrMap.set(c, val);
+            else customTargetPbrMap.delete(c);
+            renderLatestAlerts();
+            drawAllChartsForStock(c);
+        });
+
+        ['paramPocMult1', 'paramPocMult2'].forEach((id, idx) => {
+            const el = document.getElementById(id);
+            el.addEventListener('change', () => {
+                const v = parseFloat(el.value);
+                if (!Number.isFinite(v) || v <= 1.0) return;
+                if (idx === 0) PARAMS.POC_MULT1 = v;
+                else PARAMS.POC_MULT2 = v;
+                syncParamLabels();
+                if (rawGroupedMap.size > 0) recomputeAllTickers();
+            });
+        });
+
+        document.getElementById('paramUsePocTrigger').addEventListener('change', (e) => {
+            PARAMS.USE_POC_TRIGGER = e.target.checked;
+            if (rawGroupedMap.size > 0) recomputeAllTickers();
+        });
+
+        document.getElementById('resetParamsBtn').addEventListener('click', () => {
+            PARAMS = { ...DEFAULT_PARAMS };
+            document.getElementById('paramD40').value = PARAMS.CLIMAX_DIV40;
+            document.getElementById('paramD26').value = PARAMS.CLIMAX_DIV26;
+            document.getElementById('paramTrim1Chg').value = PARAMS.TRIM1_WEEK_CHG;
+            document.getElementById('paramTrim2Dd').value = PARAMS.TRIM2_DD26;
+            document.getElementById('paramCb40').value = PARAMS.EXIT_CB40_WEEKS;
+            document.getElementById('paramPocMult1').value = PARAMS.POC_MULT1;
+            document.getElementById('paramPocMult2').value = PARAMS.POC_MULT2;
+            document.getElementById('paramUsePocTrigger').checked = PARAMS.USE_POC_TRIGGER;
+            document.getElementById('paramPbrBuf').value = PARAMS.PBR_BUY_BUFFER_PCT;
+            customTargetPbrMap.clear();
+            document.getElementById('paramCustomPbr').value = '';
+            syncParamLabels();
+            if (rawGroupedMap.size > 0) recomputeAllTickers();
+        });
+
+        document.getElementById('copyGasConfigBtn').addEventListener('click', () => {
+            const snippet =
+`const PARAMS = {
+  CLIMAX_DIV40: ${PARAMS.CLIMAX_DIV40},
+  CLIMAX_DIV26: ${PARAMS.CLIMAX_DIV26},
+  TRIM1_WEEK_CHG: ${PARAMS.TRIM1_WEEK_CHG},
+  TRIM2_DD26: ${PARAMS.TRIM2_DD26},
+  EXIT_CB40_WEEKS: ${PARAMS.EXIT_CB40_WEEKS},
+  EXIT_CLIMAX_DD26: ${PARAMS.EXIT_CLIMAX_DD26},
+  POC_MULT1: ${PARAMS.POC_MULT1},
+  POC_MULT2: ${PARAMS.POC_MULT2},
+  USE_POC_TRIGGER: ${PARAMS.USE_POC_TRIGGER},
+  PBR_BUY_BUFFER_PCT: ${PARAMS.PBR_BUY_BUFFER_PCT}
+};`;
+            navigator.clipboard.writeText(snippet).then(() => {
+                const btn = document.getElementById('copyGasConfigBtn');
+                const orig = btn.textContent;
+                btn.textContent = '✓ コピー完了！GAS Ver.9.2のPARAMSへ貼り付けOK';
+                setTimeout(() => { btn.textContent = orig; }, 2600);
+            }).catch(() => alert(snippet));
+        });
+
+        document.getElementById('copyMinPbrMapBtn').addEventListener('click', () => {
+            if (analyzedCache.size === 0) { alert('先にCSVを読み込んでください'); return; }
+            const entries = [];
+            analyzedCache.forEach((item, code) => {
+                if (item.hasFund && item.pbrStats && item.pbrStats.minPbr > 0) {
+                    entries.push(`  '${code}': ${item.pbrStats.minPbr}, // ${item.meta.name} (${item.pbrStats.minPbrDate})`);
+                }
+            });
+            const snippet = `const DEFAULT_MIN_PBR_MAP = {
+${entries.join('
+')}
+};`;
+            navigator.clipboard.writeText(snippet).then(() => {
+                const btn = document.getElementById('copyMinPbrMapBtn');
+                const orig = btn.textContent;
+                btn.textContent = `✓ ${entries.length}銘柄分コピー完了！GAS Ver.9.2へ貼付OK`;
+                setTimeout(() => { btn.textContent = orig; }, 2600);
+            }).catch(() => alert(snippet));
+        });
+
+        // =====================================================================
+        // 一般イベントリスナー
+        // =====================================================================
+        document.getElementById('loadDemoBtn').addEventListener('click', () => processData(generateDemoData()));
+
+        document.getElementById('csvFileInput').addEventListener('change', (e) => {
+            const filesList = Array.from(e.target.files || []);
+            if (filesList.length === 0) return;
+            // ファイル名昇順（古い日付→新しい日付の順）でパースして自動マージ
+            filesList.sort((a, b) => a.name.localeCompare(b.name));
+            document.getElementById('loadStatusText').textContent = `CSV ${filesList.length}件を解析・結合中...`;
+            const mergedRows = [];
+            let doneCount = 0;
+            filesList.forEach(file => {
+                Papa.parse(file, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: (res) => {
+                        for (let k = 0; k < res.data.length; k++) mergedRows.push(res.data[k]);
+                        doneCount++;
+                        if (doneCount === filesList.length) {
+                            processData(mergedRows);
+                        }
+                    }
+                });
+            });
+        });
+
+        document.getElementById('toggleGuideBtn').addEventListener('click', () => {
+            const c = document.getElementById('guideContent');
+            c.classList.toggle('hidden');
+            document.getElementById('guideArrow').innerText = c.classList.contains('hidden') ? '▼ 表示' : '▲ 閉じる';
+        });
+
+        const stockSelect = document.getElementById('stockSelect');
+        stockSelect.addEventListener('change', () => drawAllChartsForStock(stockSelect.value));
+        stockSelect.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const len = stockSelect.options.length;
+            if (len <= 1) return;
+            let idx = stockSelect.selectedIndex + (e.deltaY > 0 ? 1 : -1);
+            if (idx >= len) idx = 0;
+            if (idx < 0) idx = len - 1;
+            stockSelect.selectedIndex = idx;
+            drawAllChartsForStock(stockSelect.value);
+        });
+
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.cat-btn').forEach(b => b.className = 'cat-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
+                e.target.className = 'cat-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition';
+                selectedCategory = e.target.getAttribute('data-cat');
+                updateStockDropdown();
+                updateDashboards();
+            });
+        });
+
+        document.querySelectorAll('.alert-filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.alert-filter-btn').forEach(b => b.className = 'alert-filter-btn px-2 py-0.5 rounded bg-gray-800 text-gray-300 hover:bg-gray-700 transition');
+                e.target.className = 'alert-filter-btn px-2 py-0.5 rounded bg-amber-600 text-white font-bold transition';
+                selectedAlertFilter = e.target.getAttribute('data-af');
+                renderLatestAlerts();
+            });
+        });
+
+        document.querySelectorAll('.chart-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.chart-btn').forEach(b => b.className = 'chart-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
+                e.target.className = 'chart-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition';
+                selectedChartDays = parseInt(e.target.getAttribute('data-cdays'));
+                const c = stockSelect.value;
+                if (c) drawAllChartsForStock(c);
+            });
+        });
+
+        document.querySelectorAll('.vpvr-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.vpvr-btn').forEach(b => b.className = 'vpvr-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
+                e.target.className = 'vpvr-btn text-xs px-2 py-0.5 rounded bg-amber-600 text-white font-bold transition';
+                vpvrMode = e.target.getAttribute('data-vpvr');
+                const c = stockSelect.value;
+                if (c) drawAllChartsForStock(c);
+            });
+        });
+
+        document.querySelectorAll('.sector-trend-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.sector-trend-btn').forEach(b => b.className = 'sector-trend-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
+                e.target.className = 'sector-trend-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition';
+                selectedSectorDays = parseInt(e.target.getAttribute('data-sdays'));
+                updateSectorChart();
+            });
+        });
+
+        function setupToggle(btnId, label, activeCls, getState, setState) {
+            const btn = document.getElementById(btnId);
+            btn.addEventListener('click', () => {
+                const next = !getState();
+                setState(next);
+                btn.textContent = `${label}: ${next ? 'ON' : 'OFF'}`;
+                btn.className = next
+                    ? `px-2 py-0.5 rounded border font-semibold transition ${activeCls}`
+                    : 'px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400';
+                const c = stockSelect.value;
+                if (c) drawAllChartsForStock(c);
+            });
+        }
+
+        setupToggle('toggleSellMarksBtn', '売り3段階印', 'bg-rose-700/80 border-rose-400 text-white', () => showSellMarks, v => showSellMarks = v);
+        setupToggle('togglePbrFloorBtn', '💎最低PBR底値線', 'bg-emerald-600/85 border-emerald-300 text-white', () => showPbrFloorLine, v => showPbrFloorLine = v);
+        setupToggle('togglePbrAvgBtn', '平均PBR線', 'bg-slate-600/80 border-slate-400 text-white', () => showPbrAvgLine, v => showPbrAvgLine = v);
+        setupToggle('togglePocMultBtn', 'POC×2/3倍ライン', 'bg-cyan-700/80 border-cyan-400 text-white', () => showPocMultLines, v => showPocMultLines = v);
+        setupToggle('toggleMA65Btn', '13週線(65日)', 'bg-sky-600/80 border-sky-400 text-white', () => showMA65, v => showMA65 = v);
+        setupToggle('toggleMA130Btn', '26週線(130日)', 'bg-violet-600/80 border-violet-400 text-white', () => showMA130, v => showMA130 = v);
+        setupToggle('toggleMA200Btn', '200日線(40週)', 'bg-emerald-700/80 border-emerald-400 text-white', () => showMA200, v => showMA200 = v);
+        setupToggle('toggleVolBarBtn', '出来高バー(急増濃)', 'bg-teal-700/80 border-teal-400 text-white', () => showVolBar, v => showVolBar = v);
+        setupToggle('toggleMA25Btn', '25日線', 'bg-pink-600/80 border-pink-400 text-white', () => showMA25, v => showMA25 = v);
+        setupToggle('toggleBuyMarksBtn', '補助:買い印(⚓/👑)', 'bg-indigo-700/80 border-indigo-400 text-white', () => showBuyMarks, v => showBuyMarks = v);
+
+        setupToggle('toggleSubPbrBtn', '💎 PBR & PER推移', 'bg-emerald-700/80 border-emerald-400 text-white', () => showSubPbr, v => showSubPbr = v);
+        setupToggle('toggleSubBpsBtn', '🏛️ BPS & EPS成長', 'bg-indigo-700/80 border-indigo-400 text-white', () => showSubBps, v => showSubBps = v);
+        setupToggle('toggleSubClimaxBtn', '200日乖離 & 週足RSI(14)', 'bg-amber-700/80 border-amber-400 text-white', () => showSubClimax, v => showSubClimax = v);
+        setupToggle('toggleSubFlowBtn', 'ローリング資金フロー比 & MFI', 'bg-purple-700/80 border-purple-400 text-white', () => showSubFlow, v => showSubFlow = v);
+        setupToggle('toggleSubDdBtn', '26週高値DD & 52週安比', 'bg-rose-700/80 border-rose-400 text-white', () => showSubDd, v => showSubDd = v);
+        setupToggle('toggleSubVolBtn', '出来高急増倍率', 'bg-emerald-700/80 border-emerald-400 text-white', () => showSubVol, v => showSubVol = v);
+
         // =====================================================================
         // タブ②：高配当監視タブ（3段利回り買い場ボード ＋ 専用チャート群）
         // =====================================================================
@@ -2637,12 +2879,18 @@
                 const hp = document.getElementById('divHoverPanel');
                 if (!hp || fullIdx < 0 || fullIdx >= len) return;
                 const r = recs[fullIdx];
+                const floorDay = (item.pbrStats && r.chartBps) ? round1(r.chartBps * item.pbrStats.minPbr) : null;
+                const floorDist = (floorDay && floorDay > 0) ? round1(((r.close / floorDay) - 1.0) * 100.0) : null;
+                const floorBadge = floorDay !== null
+                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/70 text-emerald-200">💎緑破線(最低PBR ${item.pbrStats.minPbr}x): <strong class="text-emerald-300">${floorDay.toLocaleString()}${u}</strong> (${fmtSign(floorDist)}%)</span>`
+                    : '';
                 hp.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between w-full gap-2 font-mono text-[11px]">
                         <div class="flex flex-wrap items-center gap-3">
                             <span class="text-yellow-300 font-bold text-sm">${r.date}</span>
                             <span>終値:<strong class="text-yellow-300">${r.close.toLocaleString()}${u}</strong> <span class="${r.chg >= 0 ? 'text-emerald-400' : 'text-red-400'}">(${fmtSign(r.chg)}%)</span></span>
                             <span>配当利回り:<strong class="text-emerald-300">${r.divYield !== null ? r.divYield.toFixed(2) + '%' : '-'}</strong> (年間配当:${r.dps ?? '-'}${u})</span>
+                            ${floorBadge}
                         </div>
                         <div class="flex flex-wrap items-center gap-3">
                             <span>PBR:<strong class="text-cyan-300">${r.pbr ?? '-'}x</strong></span>
@@ -2944,210 +3192,6 @@
             }).catch(() => alert(tsv));
         });
 
-        syncParamLabels();
-                if (rawGroupedMap.size > 0) recomputeAllTickers();
-            });
-        }
-
-        bindParamSlider('paramD40', 'CLIMAX_DIV40', true);
-        bindParamSlider('paramD26', 'CLIMAX_DIV26', true);
-        bindParamSlider('paramTrim1Chg', 'TRIM1_WEEK_CHG', true);
-        bindParamSlider('paramTrim2Dd', 'TRIM2_DD26', true);
-        bindParamSlider('paramCb40', 'EXIT_CB40_WEEKS', false);
-        bindParamSlider('paramPbrBuf', 'PBR_BUY_BUFFER_PCT', true);
-
-        document.getElementById('paramCustomPbr').addEventListener('change', (e) => {
-            const c = document.getElementById('stockSelect').value;
-            if (!c) return;
-            const val = parseFloat(e.target.value);
-            if (Number.isFinite(val) && val > 0) customTargetPbrMap.set(c, val);
-            else customTargetPbrMap.delete(c);
-            renderLatestAlerts();
-            drawAllChartsForStock(c);
-        });
-
-        ['paramPocMult1', 'paramPocMult2'].forEach((id, idx) => {
-            const el = document.getElementById(id);
-            el.addEventListener('change', () => {
-                const v = parseFloat(el.value);
-                if (!Number.isFinite(v) || v <= 1.0) return;
-                if (idx === 0) PARAMS.POC_MULT1 = v;
-                else PARAMS.POC_MULT2 = v;
-                syncParamLabels();
-                if (rawGroupedMap.size > 0) recomputeAllTickers();
-            });
-        });
-
-        document.getElementById('paramUsePocTrigger').addEventListener('change', (e) => {
-            PARAMS.USE_POC_TRIGGER = e.target.checked;
-            if (rawGroupedMap.size > 0) recomputeAllTickers();
-        });
-
-        document.getElementById('resetParamsBtn').addEventListener('click', () => {
-            PARAMS = { ...DEFAULT_PARAMS };
-            document.getElementById('paramD40').value = PARAMS.CLIMAX_DIV40;
-            document.getElementById('paramD26').value = PARAMS.CLIMAX_DIV26;
-            document.getElementById('paramTrim1Chg').value = PARAMS.TRIM1_WEEK_CHG;
-            document.getElementById('paramTrim2Dd').value = PARAMS.TRIM2_DD26;
-            document.getElementById('paramCb40').value = PARAMS.EXIT_CB40_WEEKS;
-            document.getElementById('paramPocMult1').value = PARAMS.POC_MULT1;
-            document.getElementById('paramPocMult2').value = PARAMS.POC_MULT2;
-            document.getElementById('paramUsePocTrigger').checked = PARAMS.USE_POC_TRIGGER;
-            document.getElementById('paramPbrBuf').value = PARAMS.PBR_BUY_BUFFER_PCT;
-            customTargetPbrMap.clear();
-            document.getElementById('paramCustomPbr').value = '';
-            syncParamLabels();
-            if (rawGroupedMap.size > 0) recomputeAllTickers();
-        });
-
-        document.getElementById('copyGasConfigBtn').addEventListener('click', () => {
-            const snippet =
-`const PARAMS = {
-  CLIMAX_DIV40: ${PARAMS.CLIMAX_DIV40},
-  CLIMAX_DIV26: ${PARAMS.CLIMAX_DIV26},
-  TRIM1_WEEK_CHG: ${PARAMS.TRIM1_WEEK_CHG},
-  TRIM2_DD26: ${PARAMS.TRIM2_DD26},
-  EXIT_CB40_WEEKS: ${PARAMS.EXIT_CB40_WEEKS},
-  EXIT_CLIMAX_DD26: ${PARAMS.EXIT_CLIMAX_DD26},
-  POC_MULT1: ${PARAMS.POC_MULT1},
-  POC_MULT2: ${PARAMS.POC_MULT2},
-  USE_POC_TRIGGER: ${PARAMS.USE_POC_TRIGGER},
-  PBR_BUY_BUFFER_PCT: ${PARAMS.PBR_BUY_BUFFER_PCT}
-};`;
-            navigator.clipboard.writeText(snippet).then(() => {
-                const btn = document.getElementById('copyGasConfigBtn');
-                const orig = btn.textContent;
-                btn.textContent = '✓ コピー完了！GAS Ver.9.1のPARAMSへ貼り付けOK';
-                setTimeout(() => { btn.textContent = orig; }, 2600);
-            }).catch(() => alert(snippet));
-        });
-
-        // =====================================================================
-        // 一般イベントリスナー
-        // =====================================================================
-        document.getElementById('loadDemoBtn').addEventListener('click', () => processData(generateDemoData()));
-
-        document.getElementById('csvFileInput').addEventListener('change', (e) => {
-            const filesList = Array.from(e.target.files || []);
-            if (filesList.length === 0) return;
-            // ファイル名昇順（古い日付→新しい日付の順）でパースして自動マージ
-            filesList.sort((a, b) => a.name.localeCompare(b.name));
-            document.getElementById('loadStatusText').textContent = `CSV ${filesList.length}件を解析・結合中...`;
-            const mergedRows = [];
-            let doneCount = 0;
-            filesList.forEach(file => {
-                Papa.parse(file, {
-                    header: true,
-                    skipEmptyLines: true,
-                    complete: (res) => {
-                        for (let k = 0; k < res.data.length; k++) mergedRows.push(res.data[k]);
-                        doneCount++;
-                        if (doneCount === filesList.length) {
-                            processData(mergedRows);
-                        }
-                    }
-                });
-            });
-        });
-
-        document.getElementById('toggleGuideBtn').addEventListener('click', () => {
-            const c = document.getElementById('guideContent');
-            c.classList.toggle('hidden');
-            document.getElementById('guideArrow').innerText = c.classList.contains('hidden') ? '▼ 表示' : '▲ 閉じる';
-        });
-
-        const stockSelect = document.getElementById('stockSelect');
-        stockSelect.addEventListener('change', () => drawAllChartsForStock(stockSelect.value));
-        stockSelect.addEventListener('wheel', (e) => {
-            e.preventDefault();
-            const len = stockSelect.options.length;
-            if (len <= 1) return;
-            let idx = stockSelect.selectedIndex + (e.deltaY > 0 ? 1 : -1);
-            if (idx >= len) idx = 0;
-            if (idx < 0) idx = len - 1;
-            stockSelect.selectedIndex = idx;
-            drawAllChartsForStock(stockSelect.value);
-        });
-
-        document.querySelectorAll('.cat-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.cat-btn').forEach(b => b.className = 'cat-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
-                e.target.className = 'cat-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition';
-                selectedCategory = e.target.getAttribute('data-cat');
-                updateStockDropdown();
-                updateDashboards();
-            });
-        });
-
-        document.querySelectorAll('.alert-filter-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.alert-filter-btn').forEach(b => b.className = 'alert-filter-btn px-2 py-0.5 rounded bg-gray-800 text-gray-300 hover:bg-gray-700 transition');
-                e.target.className = 'alert-filter-btn px-2 py-0.5 rounded bg-amber-600 text-white font-bold transition';
-                selectedAlertFilter = e.target.getAttribute('data-af');
-                renderLatestAlerts();
-            });
-        });
-
-        document.querySelectorAll('.chart-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.chart-btn').forEach(b => b.className = 'chart-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
-                e.target.className = 'chart-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition';
-                selectedChartDays = parseInt(e.target.getAttribute('data-cdays'));
-                const c = stockSelect.value;
-                if (c) drawAllChartsForStock(c);
-            });
-        });
-
-        document.querySelectorAll('.vpvr-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.vpvr-btn').forEach(b => b.className = 'vpvr-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
-                e.target.className = 'vpvr-btn text-xs px-2 py-0.5 rounded bg-amber-600 text-white font-bold transition';
-                vpvrMode = e.target.getAttribute('data-vpvr');
-                const c = stockSelect.value;
-                if (c) drawAllChartsForStock(c);
-            });
-        });
-
-        document.querySelectorAll('.sector-trend-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.sector-trend-btn').forEach(b => b.className = 'sector-trend-btn text-xs px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 transition');
-                e.target.className = 'sector-trend-btn text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold transition';
-                selectedSectorDays = parseInt(e.target.getAttribute('data-sdays'));
-                updateSectorChart();
-            });
-        });
-
-        function setupToggle(btnId, label, activeCls, getState, setState) {
-            const btn = document.getElementById(btnId);
-            btn.addEventListener('click', () => {
-                const next = !getState();
-                setState(next);
-                btn.textContent = `${label}: ${next ? 'ON' : 'OFF'}`;
-                btn.className = next
-                    ? `px-2 py-0.5 rounded border font-semibold transition ${activeCls}`
-                    : 'px-2 py-0.5 rounded border font-semibold transition bg-gray-800 border-gray-600 text-gray-400';
-                const c = stockSelect.value;
-                if (c) drawAllChartsForStock(c);
-            });
-        }
-
-        setupToggle('toggleSellMarksBtn', '売り3段階印', 'bg-rose-700/80 border-rose-400 text-white', () => showSellMarks, v => showSellMarks = v);
-        setupToggle('togglePbrFloorBtn', '💎最低PBR底値線', 'bg-emerald-600/85 border-emerald-300 text-white', () => showPbrFloorLine, v => showPbrFloorLine = v);
-        setupToggle('togglePbrAvgBtn', '平均PBR線', 'bg-slate-600/80 border-slate-400 text-white', () => showPbrAvgLine, v => showPbrAvgLine = v);
-        setupToggle('togglePocMultBtn', 'POC×2/3倍ライン', 'bg-cyan-700/80 border-cyan-400 text-white', () => showPocMultLines, v => showPocMultLines = v);
-        setupToggle('toggleMA65Btn', '13週線(65日)', 'bg-sky-600/80 border-sky-400 text-white', () => showMA65, v => showMA65 = v);
-        setupToggle('toggleMA130Btn', '26週線(130日)', 'bg-violet-600/80 border-violet-400 text-white', () => showMA130, v => showMA130 = v);
-        setupToggle('toggleMA200Btn', '200日線(40週)', 'bg-emerald-700/80 border-emerald-400 text-white', () => showMA200, v => showMA200 = v);
-        setupToggle('toggleVolBarBtn', '出来高バー(急増濃)', 'bg-teal-700/80 border-teal-400 text-white', () => showVolBar, v => showVolBar = v);
-        setupToggle('toggleMA25Btn', '25日線', 'bg-pink-600/80 border-pink-400 text-white', () => showMA25, v => showMA25 = v);
-        setupToggle('toggleBuyMarksBtn', '補助:買い印(⚓/👑)', 'bg-indigo-700/80 border-indigo-400 text-white', () => showBuyMarks, v => showBuyMarks = v);
-
-        setupToggle('toggleSubPbrBtn', '💎 PBR & PER推移', 'bg-emerald-700/80 border-emerald-400 text-white', () => showSubPbr, v => showSubPbr = v);
-        setupToggle('toggleSubBpsBtn', '🏛️ BPS & EPS成長', 'bg-indigo-700/80 border-indigo-400 text-white', () => showSubBps, v => showSubBps = v);
-        setupToggle('toggleSubClimaxBtn', '200日乖離 & 週足RSI(14)', 'bg-amber-700/80 border-amber-400 text-white', () => showSubClimax, v => showSubClimax = v);
-        setupToggle('toggleSubFlowBtn', 'ローリング資金フロー比 & MFI', 'bg-purple-700/80 border-purple-400 text-white', () => showSubFlow, v => showSubFlow = v);
-        setupToggle('toggleSubDdBtn', '26週高値DD & 52週安比', 'bg-rose-700/80 border-rose-400 text-white', () => showSubDd, v => showSubDd = v);
-        setupToggle('toggleSubVolBtn', '出来高急増倍率', 'bg-emerald-700/80 border-emerald-400 text-white', () => showSubVol, v => showSubVol = v);
 
         syncParamLabels();
     </script>
