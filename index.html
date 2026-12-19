@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>長期ファンダ投資家専用・売り場V3+ × PBR底値買い × 高配当3段買い場 統合ツール Ver.43</title>
+    <title>長期ファンダ投資家専用・売り場V3+ × PBR底値買い × 高配当3段買い場 統合ツール Ver.43.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -23,7 +23,7 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-xl md:text-2xl font-bold text-amber-400">長期ファンダ投資家・売り場V3+ × PBR買い場 × 高配当3段買い場 統合ツール</h1>
-                        <span class="bg-amber-900/80 text-amber-200 text-xs px-2 py-0.5 rounded border border-amber-500/70 font-semibold">Ver.43 4年財務＆高配当タブ統合版 (GAS Ver.9.2 / Colab Ver.7同期)</span>
+                        <span class="bg-amber-900/80 text-amber-200 text-xs px-2 py-0.5 rounded border border-amber-500/70 font-semibold">Ver.43.1 4年財務＆高配当タブ統合版 (GAS Ver.9.2 / Colab Ver.7同期)</span>
                         <span id="dataModeBadge" class="hidden text-xs px-2 py-0.5 rounded border font-semibold"></span>
                     </div>
                     <p class="text-xs md:text-sm text-gray-400 mt-1">
@@ -2494,10 +2494,7 @@
                     entries.push(`  '${code}': ${item.pbrStats.minPbr}, // ${item.meta.name} (${item.pbrStats.minPbrDate})`);
                 }
             });
-            const snippet = `const DEFAULT_MIN_PBR_MAP = {
-${entries.join('
-')}
-};`;
+            const snippet = `const DEFAULT_MIN_PBR_MAP = {\n${entries.join('\n')}\n};`;
             navigator.clipboard.writeText(snippet).then(() => {
                 const btn = document.getElementById('copyMinPbrMapBtn');
                 const orig = btn.textContent;
@@ -3183,7 +3180,7 @@ ${entries.join('
             if (!code || !analyzedCache.has(code)) return;
             const item = analyzedCache.get(code);
             const rule = getOrInitDivRule(code, item);
-            const tsv = `${code}	${item.meta.name}	${rule.dps}	${rule.y1}	${rule.y2}	${rule.y3}`;
+            const tsv = `${code}\t${item.meta.name}\t${rule.dps}\t${rule.y1}\t${rule.y2}\t${rule.y3}`;
             navigator.clipboard.writeText(tsv).then(() => {
                 const btn = document.getElementById('copyDivRowBtn');
                 const orig = btn.textContent;
