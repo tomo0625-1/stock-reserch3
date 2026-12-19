@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>長期ファンダ投資家専用・売り場V3+ × PBR底値買い × 高配当3段買い場 統合ツール Ver.44</title>
+    <title>長期ファンダ投資家専用・売り場V3+ × PBR底値買い × 高配当3段買い場 統合ツール Ver.45</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -23,7 +23,7 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-xl md:text-2xl font-bold text-amber-400">長期ファンダ投資家・売り場V3+ × PBR買い場 × 高配当3段買い場 統合ツール</h1>
-                        <span class="bg-amber-900/80 text-amber-200 text-xs px-2 py-0.5 rounded border border-amber-500/70 font-semibold">Ver.44 4年財務＆高配当タブ統合版 (GAS Ver.9.2 / Colab Ver.7同期)</span>
+                        <span class="bg-amber-900/80 text-amber-200 text-xs px-2 py-0.5 rounded border border-amber-500/70 font-semibold">Ver.45 4年財務＆高配当タブ統合版 (GAS Ver.10 / Colab Ver.7同期)</span>
                         <span id="dataModeBadge" class="hidden text-xs px-2 py-0.5 rounded border font-semibold"></span>
                     </div>
                     <p class="text-xs md:text-sm text-gray-400 mt-1">
@@ -274,7 +274,7 @@
                     <span class="text-[11px] text-gray-400">数値を変えると即座に全銘柄・チャートへ反映されます（例：200日+60%→+70%など心地よい位置を探索）</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="copyGasConfigBtn" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1 rounded font-semibold transition shadow">📋 この設定をGAS Ver.9.2用にコピー</button>
+                    <button id="copyGasConfigBtn" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1 rounded font-semibold transition shadow">📋 この設定をGAS Ver.10用にコピー</button>
                     <button id="copyMinPbrMapBtn" class="bg-indigo-700 hover:bg-indigo-600 text-white text-xs px-3 py-1 rounded font-semibold transition shadow">📋 最低PBR一覧をGAS用にコピー</button>
                     <button id="resetParamsBtn" class="bg-gray-700 hover:bg-gray-600 text-gray-200 text-xs px-2.5 py-1 rounded transition">V3+初期値に戻す</button>
                 </div>
@@ -347,16 +347,16 @@
                     </label>
                 </div>
 
-                <!-- 7. 💎 PBR買い場設定（過去最低PBR余裕幅＆選択銘柄の任意目標PBR） -->
+                <!-- 7. 💎 PBR買い場設定（打診買い手前幅+10% ＆ 選択銘柄の任意目標PBR） -->
                 <div class="bg-gray-900/90 p-2.5 rounded-lg border border-emerald-700/80 space-y-1.5">
                     <div class="flex justify-between items-center text-[11px]">
-                        <span class="text-emerald-300 font-semibold">💎 買いPBR余裕</span>
-                        <strong id="valPbrBuf" class="font-mono text-emerald-300">+0%</strong>
+                        <span class="text-teal-300 font-semibold">💠 打診PBR(+%)</span>
+                        <strong id="valPbrBuf" class="font-mono text-teal-300">+10%</strong>
                     </div>
-                    <input id="paramPbrBuf" type="range" min="0" max="30" step="1" value="0" class="w-full cursor-pointer">
+                    <input id="paramPbrBuf" type="range" min="0" max="30" step="1" value="10" class="w-full cursor-pointer">
                     <div class="flex justify-between items-center text-[10px] gap-1">
                         <span class="text-gray-400 whitespace-nowrap">任意目標PBR:</span>
-                        <input id="paramCustomPbr" type="number" step="0.05" min="0.1" max="20" placeholder="自動" class="w-16 bg-gray-800 border border-indigo-500 rounded px-1 py-0.5 text-center text-indigo-200 font-mono text-[10.5px]">
+                        <input id="paramCustomPbr" type="number" step="0.05" min="0.1" max="20" placeholder="未設定" class="w-16 bg-gray-800 border border-indigo-500 rounded px-1 py-0.5 text-center text-indigo-200 font-mono text-[10.5px]">
                     </div>
                 </div>
             </div>
@@ -370,7 +370,7 @@
                         <span>🔔 売り場アラート ＆ 💎PBR買い場接近 監視一覧</span>
                         <span id="latestAlertCountBadge" class="text-xs bg-amber-900/80 text-amber-200 px-2 py-0.5 rounded border border-amber-600/60">0件</span>
                     </h2>
-                    <p class="text-[11px] text-gray-400">優先順：🚨最終全売 ＞ 🔴天井本命(40%) ＞ 🚀3年POC 3倍到達 ＞ 🟠恩株利確(30%) ＞ 💎最低PBR買い場タッチ ＞ 🔥大相場・POC2倍監視圏</p>
+                    <p class="text-[11px] text-gray-400">優先順：🚨最終全売 ＞ 🔴天井本命(40%) ＞ 🚀3年POC 3倍到達 ＞ 🟠恩株利確(30%) ＞ 💎最低PBR本命 / 🎯目標PBR / 💠打診(+10%) ＞ 🔥大相場・POC2倍</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-1 bg-gray-900 p-1 rounded border border-gray-700 text-[11px]">
                     <button data-af="ALL" class="alert-filter-btn px-2 py-0.5 rounded bg-amber-600 text-white font-bold transition">すべて</button>
@@ -428,6 +428,7 @@
                     <span class="text-gray-400 font-semibold mr-1">メイン線:</span>
                     <button id="toggleSellMarksBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-rose-700/80 border-rose-400 text-white">売り3段階印: ON</button>
                     <button id="togglePbrFloorBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-emerald-600/85 border-emerald-300 text-white">💎最低PBR底値線: ON</button>
+                    <button id="togglePbrProbeBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-teal-600/85 border-teal-300 text-white">💠打診PBR線(+10%): ON</button>
                     <button id="togglePocMultBtn" class="px-2 py-0.5 rounded border font-semibold transition bg-cyan-700/80 border-cyan-400 text-white">POC×2/3倍ライン: ON</button>
                     <button id="toggleMA65Btn" class="px-2 py-0.5 rounded border font-semibold transition bg-sky-600/80 border-sky-400 text-white">13週線(65日): ON</button>
                     <button id="toggleMA130Btn" class="px-2 py-0.5 rounded border font-semibold transition bg-violet-600/80 border-violet-400 text-white">26週線(130日): ON</button>
@@ -474,6 +475,7 @@
                 <span><strong class="text-cyan-300 border-b border-dashed border-cyan-300">-- 水:</strong> POC×2倍</span>
                 <span><strong class="text-fuchsia-300 border-b border-dashed border-fuchsia-300">-- 桃:</strong> POC×3倍</span>
                 <span><strong class="text-emerald-300 border-b border-dashed border-emerald-300">-- 翠:</strong> 過去最低PBR底値線</span>
+                <span><strong class="text-teal-300 border-b border-dotted border-teal-300">·· 浅葱:</strong> 打診PBR線(+10%手前)</span>
                 <span><strong class="text-indigo-300 border-b border-dashed border-indigo-300">-- 藍:</strong> 任意目標PBR線</span>
                 <span class="text-gray-600">|</span>
                 <span class="text-orange-300 font-bold">◆橙菱＝🟠恩株利確(30%)</span>
@@ -606,7 +608,7 @@
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-gray-700 pb-3">
                     <div>
                         <h2 class="text-lg font-bold text-emerald-400 flex items-center gap-2">
-                            <span>💰 高配当優良株 3段階買い場監視ボード（GAS Ver.9.2完全同期）</span>
+                            <span>💰 高配当優良株 3段階買い場監視ボード（GAS Ver.10完全同期）</span>
                             <span id="divHitCountBadge" class="text-xs bg-emerald-900/80 text-emerald-200 px-2 py-0.5 rounded border border-emerald-500/60">到達 0件</span>
                         </h2>
                         <p class="text-xs text-gray-400 mt-0.5">
@@ -769,7 +771,7 @@
             POC_MULT1: 2.0,           // POC心理ライン 第1目標倍率
             POC_MULT2: 3.0,           // POC心理ライン 第2目標倍率
             USE_POC_TRIGGER: false,   // trueにすると「3年POC×第1倍率到達後の5週線割れ」でも🟠恩株利確を発動
-            PBR_BUY_BUFFER_PCT: 0.0   // 💎買い場タッチ判定：0%＝最低PBR×最新BPSタッチ（スライダーで+30%まで調整可）
+            PBR_PROBE_PCT: 10.0       // 💠打診買いライン：最低PBR底値ラインの+10%手前（GAS Ver.10同期）
         };
 
         let PARAMS = { ...DEFAULT_PARAMS };
@@ -800,7 +802,7 @@
         let vpvrMode = 'VISIBLE';
         let activeTopTab = 'MAIN'; // 'MAIN' | 'DIV'
 
-        // 高配当12銘柄のデフォルト設定（GAS Ver.9.2完全同期・UI上でリアルタイム編集可）
+        // 高配当12銘柄のデフォルト設定（GAS Ver.10完全同期・UI上でリアルタイム編集可）
         const DEFAULT_DIV_RULES = {
             '8593': { name: '三菱HCキャピタル', dps: 51.0,  y1: 4.75, y2: 5.25, y3: 6.00 },
             '1928': { name: '積水ハウス',       dps: 145.0, y1: 4.75, y2: 5.25, y3: 6.00 },
@@ -837,6 +839,7 @@
 
         let showSellMarks = true;
         let showPbrFloorLine = true;
+        let showPbrProbeLine = true;
         let showPbrAvgLine = false;
         let showPocMultLines = true;
         let showMA65 = true;
@@ -1401,16 +1404,18 @@
             const poc3yPrice = vp3yLatest ? vp3yLatest.pocPrice : null;
             const poc3yMult = (poc3yPrice && poc3yPrice > 0) ? (lastRec.close / poc3yPrice) : null;
 
-            // 理論底値（最新BPS × 過去最低PBR）＆ 底値までの距離(%)
-            let floorPrice = null, distToFloorPct = null;
+            // 理論底値（本命＝最新BPS×最低PBR）＆ 打診買いライン（本命の+10%手前）
+            let floorPrice = null, probePrice = null, distToFloorPct = null, distToProbePct = null;
             if (hasFund && lastRec.chartBps && pbrStats) {
                 floorPrice = round1(lastRec.chartBps * pbrStats.minPbr);
+                probePrice = params.PBR_PROBE_PCT > 0 ? round1(floorPrice * (1.0 + params.PBR_PROBE_PCT / 100.0)) : null;
                 if (floorPrice > 0) distToFloorPct = round1(((lastRec.close / floorPrice) - 1.0) * 100.0);
+                if (probePrice && probePrice > 0) distToProbePct = round1(((lastRec.close / probePrice) - 1.0) * 100.0);
             }
 
             return {
                 meta, isJP, unit, hasOHLC, hasFund,
-                pbrStats, floorPrice, distToFloorPct,
+                pbrStats, floorPrice, probePrice, distToFloorPct, distToProbePct,
                 records,
                 latestWeekSig: weekSignals[lastW],
                 latestPhase: weekPhase[lastW],
@@ -1700,10 +1705,11 @@
                 const match = (selectedCategory === 'ALL') ? (cat !== 'DIV') : (selectedCategory === cat);
                 if (match) {
                     const sig = item.latestWeekSig;
-                    const inPbrBuy = (item.distToFloorPct !== null && item.distToFloorPct <= PARAMS.PBR_BUY_BUFFER_PCT);
+                    const hitFloor = (item.distToFloorPct !== null && item.distToFloorPct <= 0);
+                    const hitProbe = (!hitFloor && item.distToProbePct !== null && item.distToProbePct <= 0);
                     const hitPoc3x = (item.poc3yMult !== null && item.poc3yMult >= PARAMS.POC_MULT2);
                     const icon = sig ? (sig.priority === 1 ? ' 🚨' : sig.priority === 2 ? ' 🔴' : ' 🟠')
-                        : (hitPoc3x ? ' 🚀' : (inPbrBuy ? ' 💎' : (item.latestPhase.includes('🔥') ? ' 🔥' : '')));
+                        : (hitPoc3x ? ' 🚀' : (hitFloor ? ' 💎' : (hitProbe ? ' 💠' : (item.latestPhase.includes('🔥') ? ' 🔥' : ''))));
                     filtered.push({ code, label: `${code} ${item.meta.name}${icon}` });
                 }
             });
@@ -1781,10 +1787,12 @@
                 const hitPoc3x = (item.poc3yMult !== null && item.poc3yMult >= PARAMS.POC_MULT2);
                 const nearPoc2x = (item.poc3yMult !== null && item.poc3yMult >= PARAMS.POC_MULT1 * 0.9);
                 const customPbr = customTargetPbrMap.get(code);
-                const targetPbr = customPbr ?? (item.pbrStats ? item.pbrStats.minPbr : null);
-                const targetPrice = (targetPbr && last.chartBps) ? round1(last.chartBps * targetPbr) : null;
-                const distTarget = (targetPrice && targetPrice > 0) ? round1(((last.close / targetPrice) - 1.0) * 100.0) : null;
-                const inPbrBuy = (distTarget !== null && distTarget <= PARAMS.PBR_BUY_BUFFER_PCT);
+                const customPrice = (customPbr && last.chartBps) ? round1(last.chartBps * customPbr) : null;
+                const distCustom = (customPrice && customPrice > 0) ? round1(((last.close / customPrice) - 1.0) * 100.0) : null;
+                const hitFloor = (item.distToFloorPct !== null && item.distToFloorPct <= 0);
+                const hitProbe = (!hitFloor && item.distToProbePct !== null && item.distToProbePct <= 0);
+                const hitCustom = (distCustom !== null && distCustom <= 0);
+                const inPbrBuy = hitFloor || hitProbe || hitCustom;
 
                 if (!sig && !hitPoc3x && !inPbrBuy && !isClimax && !nearPoc2x) return;
 
@@ -1792,11 +1800,24 @@
                 if (selectedAlertFilter === 'PBR_BUY' && !inPbrBuy) return;
                 if (selectedAlertFilter === 'WATCH' && (sig || hitPoc3x || (!isClimax && !nearPoc2x))) return;
 
-                let priority, title;
+                let priority, title, targetPrice = item.floorPrice, distTarget = item.distToFloorPct;
                 if (selectedAlertFilter === 'PBR_BUY' || (!sig && !hitPoc3x && inPbrBuy)) {
-                    priority = 3.5;
-                    const pbrTag = distTarget <= 0 ? '💎【最低PBR買い場タッチ】' : '💎【PBR買い場接近】';
-                    title = `${pbrTag}現在${last.pbr}x (基準${targetPbr}x比 ${fmtSign(distTarget)}%)`;
+                    const pbrParts = [];
+                    if (hitFloor) {
+                        priority = 3.2;
+                        pbrParts.push(`💎【最低PBR本命】現在${last.pbr}x (最低${item.pbrStats.minPbr}x)`);
+                        targetPrice = item.floorPrice; distTarget = item.distToFloorPct;
+                    } else if (hitProbe) {
+                        priority = 3.7;
+                        pbrParts.push(`💠【最低PBR打診(+${PARAMS.PBR_PROBE_PCT}%)】現在${last.pbr}x (本命比 ${fmtSign(item.distToFloorPct)}%)`);
+                        targetPrice = item.probePrice; distTarget = item.distToProbePct;
+                    }
+                    if (hitCustom) {
+                        if (!priority) priority = 3.4;
+                        pbrParts.push(`🎯【目標PBR ${customPbr}x到達】`);
+                        if (!hitFloor && !hitProbe) { targetPrice = customPrice; distTarget = distCustom; }
+                    }
+                    title = pbrParts.join(' ／ ');
                 } else if (sig) {
                     priority = sig.priority;
                     title = sig.label + (hitPoc3x ? ` ／ 🚀POC${round2(item.poc3yMult)}倍` : '');
@@ -1815,7 +1836,7 @@
 
             items.sort((a, b) => {
                 if (a.priority !== b.priority) return a.priority - b.priority;
-                if (a.priority === 3.5) return (a.distTarget ?? 999) - (b.distTarget ?? 999);
+                if (a.priority >= 3.2 && a.priority <= 3.7) return (a.distTarget ?? 999) - (b.distTarget ?? 999);
                 return (b.last.wDiv40 ?? -999) - (a.last.wDiv40 ?? -999);
             });
 
@@ -1833,10 +1854,11 @@
                     : p === 2 ? 'border-rose-500/80 bg-rose-950/40'
                     : p === 2.5 ? 'border-fuchsia-400/90 bg-fuchsia-950/45'
                     : p === 3 ? 'border-orange-400/80 bg-orange-950/40'
-                    : p === 3.5 ? 'border-emerald-400/80 bg-emerald-950/40'
+                    : p === 3.2 || p === 3.4 ? 'border-emerald-400/80 bg-emerald-950/40'
+                    : p === 3.7 ? 'border-teal-400/80 bg-teal-950/40'
                     : p === 4 ? 'border-amber-400/70 bg-amber-950/30'
                     : 'border-cyan-500/70 bg-cyan-950/30';
-                const titleCol = p === 1 ? 'text-red-300' : p === 2 ? 'text-rose-300' : p === 2.5 ? 'text-fuchsia-300' : p === 3 ? 'text-orange-300' : p === 3.5 ? 'text-emerald-300' : p === 4 ? 'text-amber-300' : 'text-cyan-300';
+                const titleCol = p === 1 ? 'text-red-300' : p === 2 ? 'text-rose-300' : p === 2.5 ? 'text-fuchsia-300' : p === 3 ? 'text-orange-300' : (p === 3.2 || p === 3.4) ? 'text-emerald-300' : p === 3.7 ? 'text-teal-300' : p === 4 ? 'text-amber-300' : 'text-cyan-300';
                 const multStr = x.item.poc3yMult !== null ? `${round2(x.item.poc3yMult)}倍` : '-';
                 return `
                     <div onclick="changeStock('${x.code}')" class="p-2.5 rounded-lg border ${borderCol} hover:brightness-125 cursor-pointer transition space-y-1">
@@ -1849,7 +1871,7 @@
                             <span>200日: <strong class="${(x.last.wDiv40 ?? 0) >= PARAMS.CLIMAX_DIV40 ? 'text-amber-300' : 'text-gray-200'}">${x.last.wDiv40 !== null ? fmtSign(x.last.wDiv40) + '%' : '-'}</strong> / 週RSI: <strong>${x.last.wRsi14 ?? '-'}</strong></span>
                             <span>3年POC比: <strong class="text-cyan-300">${multStr}</strong></span>
                         </div>
-                        <div class="text-[10px] text-gray-400 truncate">${x.priority === 3.5 ? `理論底値: ${x.targetPrice}${x.item.unit} ｜ 最新BPS: ${x.last.bps ?? '-'}` : `13週線: ${x.last.wMa13 ?? '-'}${x.item.unit} ｜ 200日線: ${x.last.wMa40 ?? '-'}${x.item.unit}`}</div>
+                        <div class="text-[10px] text-gray-400 truncate">${(x.priority >= 3.2 && x.priority <= 3.7) ? `本命底値: ${x.item.floorPrice ?? '-'}${x.item.unit} ／ 打診(+${PARAMS.PBR_PROBE_PCT}%): ${x.item.probePrice ?? '-'}${x.item.unit}` : `13週線: ${x.last.wMa13 ?? '-'}${x.item.unit} ｜ 200日線: ${x.last.wMa40 ?? '-'}${x.item.unit}`}</div>
                     </div>
                 `;
             }).join('');
@@ -1931,12 +1953,12 @@
                     <div class="text-[10px] text-emerald-300 font-sans font-semibold">💎 PBR買い場・財務診断</div>
                     ${analyzed.hasFund ? `
                         <div class="text-xs">
-                            PBR: <strong class="${(analyzed.distToFloorPct ?? 99) <= PARAMS.PBR_BUY_BUFFER_PCT ? 'text-emerald-300' : 'text-yellow-200'}">${last.pbr ?? '-'}倍</strong>
+                            PBR: <strong class="${(analyzed.distToFloorPct ?? 99) <= PARAMS.PBR_PROBE_PCT ? 'text-emerald-300' : 'text-yellow-200'}">${last.pbr ?? '-'}倍</strong>
                             <span class="text-[10px] text-gray-400">(最低:${analyzed.pbrStats.minPbr}x / 平均:${analyzed.pbrStats.avgPbr}x)</span>
                         </div>
                         <div class="text-[10.5px] text-emerald-300">
-                            理論底値: <strong>${analyzed.floorPrice !== null ? analyzed.floorPrice.toLocaleString() + u : '-'}</strong>
-                            <span class="text-[10px] text-gray-300">(${analyzed.distToFloorPct !== null ? fmtSign(analyzed.distToFloorPct) + '%' : '-'})</span>
+                            💎本命: <strong>${analyzed.floorPrice !== null ? analyzed.floorPrice.toLocaleString() + u : '-'}</strong>
+                            <span class="text-[10px] text-teal-300 ml-1">💠打診(+${PARAMS.PBR_PROBE_PCT}%): <strong>${analyzed.probePrice !== null ? analyzed.probePrice.toLocaleString() + u : '-'}</strong></span>
                         </div>
                         <div class="text-[10px] text-gray-400">BPS:${last.bps ?? '-'} ｜ EPS:${last.eps ?? '-'} ｜ PER:${last.per ?? '-'}x</div>
                     ` : `<div class="text-[10.5px] text-gray-500 font-sans pt-1">財務データなし（ETFまたは旧CSV）<br>Colab Ver.6のCSVでPBRバンド有効</div>`}
@@ -1989,10 +2011,12 @@
                     ? `<span class="px-1.5 py-0.5 rounded bg-indigo-900/90 border border-indigo-400 text-indigo-100 text-[10px]">${r.buyMarker.label}</span>` : '';
                 const multAtDay = (activePoc && activePoc > 0) ? `${round2(r.close / activePoc)}倍` : '-';
                 const floorAtDay = (analyzed.pbrStats && r.chartBps) ? round1(r.chartBps * analyzed.pbrStats.minPbr) : null;
+                const probeAtDay = (floorAtDay !== null && PARAMS.PBR_PROBE_PCT > 0) ? round1(floorAtDay * (1.0 + PARAMS.PBR_PROBE_PCT / 100.0)) : null;
                 const floorDistDay = (floorAtDay && floorAtDay > 0) ? round1(((r.close / floorAtDay) - 1.0) * 100.0) : null;
                 const customAtDay = (savedCustom && r.chartBps) ? round1(r.chartBps * savedCustom) : null;
                 const floorHtml = floorAtDay !== null
-                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/70 text-emerald-200">💎緑破線(最低PBR ${analyzed.pbrStats.minPbr}x): <strong class="text-emerald-300">${floorAtDay.toLocaleString()}${u}</strong> <span class="text-[10px]">(${fmtSign(floorDistDay)}%)</span></span>`
+                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/70 text-emerald-200">💎本命(${analyzed.pbrStats.minPbr}x): <strong class="text-emerald-300">${floorAtDay.toLocaleString()}${u}</strong> <span class="text-[10px]">(${fmtSign(floorDistDay)}%)</span></span>`
+                      + (probeAtDay !== null ? ` <span class="px-1.5 py-0.5 rounded bg-teal-950/90 border border-teal-500/70 text-teal-200">💠打診(+${PARAMS.PBR_PROBE_PCT}%): <strong class="text-teal-300">${probeAtDay.toLocaleString()}${u}</strong></span>` : '')
                     : '';
                 const customHtml = customAtDay !== null
                     ? `<span class="px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-400/70 text-indigo-200">🎯藍破線(${savedCustom}x): <strong>${customAtDay.toLocaleString()}${u}</strong></span>`
@@ -2129,6 +2153,13 @@
                         },
                         {
                             type: 'line',
+                            label: analyzed.pbrStats ? `💠打診PBR線(+${PARAMS.PBR_PROBE_PCT}%)` : '💠打診PBR線',
+                            data: disp.map(r => (analyzed.pbrStats && r.chartBps && PARAMS.PBR_PROBE_PCT > 0) ? round1(r.chartBps * analyzed.pbrStats.minPbr * (1.0 + PARAMS.PBR_PROBE_PCT / 100.0)) : null),
+                            borderColor: '#2dd4bf', borderDash: [3, 3], borderWidth: 1.5, pointRadius: 0, yAxisID: 'yPrice',
+                            hidden: !(showPbrProbeLine && analyzed.hasFund && PARAMS.PBR_PROBE_PCT > 0), order: 2
+                        },
+                        {
+                            type: 'line',
                             label: savedCustom ? `🎯任意目標PBR線(${savedCustom}x)` : '🎯任意目標PBR線',
                             data: disp.map(r => (savedCustom && r.chartBps) ? round1(r.chartBps * savedCustom) : null),
                             borderColor: '#818cf8', borderDash: [4, 3], borderWidth: 1.8, pointRadius: 0, yAxisID: 'yPrice',
@@ -2189,6 +2220,9 @@
                     { axis: 'y', value: ps.minPbr, color: 'rgba(52,211,153,0.9)', width: 1.4, dash: [5, 3] },
                     { axis: 'y', value: ps.avgPbr, color: 'rgba(148,163,184,0.65)', width: 1.1, dash: [3, 3] }
                 ];
+                if (PARAMS.PBR_PROBE_PCT > 0) {
+                    pbrLines.push({ axis: 'y', value: round2(ps.minPbr * (1 + PARAMS.PBR_PROBE_PCT / 100)), color: 'rgba(45,212,191,0.85)', width: 1.3, dash: [3, 3] });
+                }
                 if (savedCustom) {
                     pbrLines.push({ axis: 'y', value: savedCustom, color: 'rgba(129,140,248,0.9)', width: 1.4, dash: [4, 2] });
                 }
@@ -2451,7 +2485,7 @@
                                     ${sigTag}
                                 </div>
                                 <div class="flex items-center gap-1.5 mt-0.5 text-[9.5px] text-gray-400 font-mono">
-                                    ${s.last.pbr !== null ? `<span class="${(s.item.distToFloorPct ?? 99) <= PARAMS.PBR_BUY_BUFFER_PCT ? 'text-emerald-300 font-bold' : 'text-gray-300'}">PBR:${s.last.pbr}x${s.item.pbrStats ? `(底${s.item.pbrStats.minPbr}x)` : ''}</span>` : ''}
+                                    ${s.last.pbr !== null ? `<span class="${(s.item.distToFloorPct ?? 99) <= PARAMS.PBR_PROBE_PCT ? 'text-emerald-300 font-bold' : 'text-gray-300'}">PBR:${s.last.pbr}x${s.item.pbrStats ? `(底${s.item.pbrStats.minPbr}x)` : ''}</span>` : ''}
                                     <span class="text-cyan-300">${multStr}</span>
                                     <span class="${ovCol}">しこり:${ov ?? '-'}%</span>
                                 </div>
@@ -2533,7 +2567,7 @@
             document.getElementById('valTrim2Dd').textContent = `${PARAMS.TRIM2_DD26}%`;
             document.getElementById('valCb40').textContent = `${PARAMS.EXIT_CB40_WEEKS}週`;
             document.getElementById('lblPocTrigMult').textContent = `${PARAMS.POC_MULT1}`;
-            document.getElementById('valPbrBuf').textContent = `+${PARAMS.PBR_BUY_BUFFER_PCT}%`;
+            document.getElementById('valPbrBuf').textContent = `+${PARAMS.PBR_PROBE_PCT}%`;
         }
 
         function bindParamSlider(id, key, isFloat = true) {
@@ -2550,7 +2584,7 @@
         bindParamSlider('paramTrim1Chg', 'TRIM1_WEEK_CHG', true);
         bindParamSlider('paramTrim2Dd', 'TRIM2_DD26', true);
         bindParamSlider('paramCb40', 'EXIT_CB40_WEEKS', false);
-        bindParamSlider('paramPbrBuf', 'PBR_BUY_BUFFER_PCT', true);
+        bindParamSlider('paramPbrBuf', 'PBR_PROBE_PCT', true);
 
         document.getElementById('paramCustomPbr').addEventListener('change', (e) => {
             const c = document.getElementById('stockSelect').value;
@@ -2589,7 +2623,7 @@
             document.getElementById('paramPocMult1').value = PARAMS.POC_MULT1;
             document.getElementById('paramPocMult2').value = PARAMS.POC_MULT2;
             document.getElementById('paramUsePocTrigger').checked = PARAMS.USE_POC_TRIGGER;
-            document.getElementById('paramPbrBuf').value = PARAMS.PBR_BUY_BUFFER_PCT;
+            document.getElementById('paramPbrBuf').value = PARAMS.PBR_PROBE_PCT;
             customTargetPbrMap.clear();
             document.getElementById('paramCustomPbr').value = '';
             syncParamLabels();
@@ -2608,12 +2642,12 @@
   POC_MULT1: ${PARAMS.POC_MULT1},
   POC_MULT2: ${PARAMS.POC_MULT2},
   USE_POC_TRIGGER: ${PARAMS.USE_POC_TRIGGER},
-  PBR_BUY_BUFFER_PCT: ${PARAMS.PBR_BUY_BUFFER_PCT}
+  PBR_PROBE_PCT: ${PARAMS.PBR_PROBE_PCT}
 };`;
             navigator.clipboard.writeText(snippet).then(() => {
                 const btn = document.getElementById('copyGasConfigBtn');
                 const orig = btn.textContent;
-                btn.textContent = '✓ コピー完了！GAS Ver.9.2のPARAMSへ貼り付けOK';
+                btn.textContent = '✓ コピー完了！GAS Ver.10のPARAMSへ貼り付けOK';
                 setTimeout(() => { btn.textContent = orig; }, 2600);
             }).catch(() => alert(snippet));
         });
@@ -2630,7 +2664,7 @@
             navigator.clipboard.writeText(snippet).then(() => {
                 const btn = document.getElementById('copyMinPbrMapBtn');
                 const orig = btn.textContent;
-                btn.textContent = `✓ ${entries.length}銘柄分コピー完了！GAS Ver.9.2へ貼付OK`;
+                btn.textContent = `✓ ${entries.length}銘柄分コピー完了！GAS Ver.10へ貼付OK`;
                 setTimeout(() => { btn.textContent = orig; }, 2600);
             }).catch(() => alert(snippet));
         });
@@ -2746,6 +2780,7 @@
 
         setupToggle('toggleSellMarksBtn', '売り3段階印', 'bg-rose-700/80 border-rose-400 text-white', () => showSellMarks, v => showSellMarks = v);
         setupToggle('togglePbrFloorBtn', '💎最低PBR底値線', 'bg-emerald-600/85 border-emerald-300 text-white', () => showPbrFloorLine, v => showPbrFloorLine = v);
+        setupToggle('togglePbrProbeBtn', '💠打診PBR線(+10%)', 'bg-teal-600/85 border-teal-300 text-white', () => showPbrProbeLine, v => showPbrProbeLine = v);
         setupToggle('togglePbrAvgBtn', '平均PBR線', 'bg-slate-600/80 border-slate-400 text-white', () => showPbrAvgLine, v => showPbrAvgLine = v);
         setupToggle('togglePocMultBtn', 'POC×2/3倍ライン', 'bg-cyan-700/80 border-cyan-400 text-white', () => showPocMultLines, v => showPocMultLines = v);
         setupToggle('toggleMA65Btn', '13週線(65日)', 'bg-sky-600/80 border-sky-400 text-white', () => showMA65, v => showMA65 = v);
@@ -3009,9 +3044,11 @@
                 if (!hp || fullIdx < 0 || fullIdx >= len) return;
                 const r = recs[fullIdx];
                 const floorDay = (item.pbrStats && r.chartBps) ? round1(r.chartBps * item.pbrStats.minPbr) : null;
+                const probeDay = (floorDay !== null && PARAMS.PBR_PROBE_PCT > 0) ? round1(floorDay * (1.0 + PARAMS.PBR_PROBE_PCT / 100.0)) : null;
                 const floorDist = (floorDay && floorDay > 0) ? round1(((r.close / floorDay) - 1.0) * 100.0) : null;
                 const floorBadge = floorDay !== null
-                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/70 text-emerald-200">💎緑破線(最低PBR ${item.pbrStats.minPbr}x): <strong class="text-emerald-300">${floorDay.toLocaleString()}${u}</strong> (${fmtSign(floorDist)}%)</span>`
+                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/70 text-emerald-200">💎本命(${item.pbrStats.minPbr}x): <strong class="text-emerald-300">${floorDay.toLocaleString()}${u}</strong> (${fmtSign(floorDist)}%)</span>`
+                      + (probeDay !== null ? ` <span class="px-1.5 py-0.5 rounded bg-teal-950/90 border border-teal-500/70 text-teal-200">💠打診(+${PARAMS.PBR_PROBE_PCT}%): <strong>${probeDay.toLocaleString()}${u}</strong></span>` : '')
                     : '';
                 hp.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between w-full gap-2 font-mono text-[11px]">
@@ -3080,6 +3117,13 @@
                             data: disp.map(r => (item.pbrStats && r.chartBps) ? round1(r.chartBps * item.pbrStats.minPbr) : null),
                             borderColor: '#34d399', borderDash: [5, 3], borderWidth: 1.8, pointRadius: 0, yAxisID: 'yPrice',
                             hidden: !(showDivPbrFloor && item.hasFund), order: 2
+                        },
+                        {
+                            type: 'line',
+                            label: item.pbrStats ? `💠打診PBR線(+${PARAMS.PBR_PROBE_PCT}%)` : '💠打診PBR線',
+                            data: disp.map(r => (item.pbrStats && r.chartBps && PARAMS.PBR_PROBE_PCT > 0) ? round1(r.chartBps * item.pbrStats.minPbr * (1.0 + PARAMS.PBR_PROBE_PCT / 100.0)) : null),
+                            borderColor: '#2dd4bf', borderDash: [3, 3], borderWidth: 1.4, pointRadius: 0, yAxisID: 'yPrice',
+                            hidden: !(showDivPbrFloor && item.hasFund && PARAMS.PBR_PROBE_PCT > 0), order: 2
                         },
                         {
                             type: 'bar', label: '出来高(急増1.5倍濃)', data: disp.map(r => r.volume),
